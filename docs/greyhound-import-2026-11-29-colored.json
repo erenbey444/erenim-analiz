@@ -1,0 +1,19 @@
+{
+  "source": "ERENIM_VIDEO_OKUYUCU_V2_RENKLI_DUZELTME.xlsx",
+  "sha256": "69935adc4ea0fee84bfda24e306e843cfc3601430ca2142d11dd3da616022478",
+  "previous": 217,
+  "incoming": 171,
+  "added": 171,
+  "total": 388,
+  "duplicates": 0,
+  "provisional_dates_added": 25,
+  "missing_odds_added": 31,
+  "incoming_statuses": {
+    "OCR tamamlandı": 89,
+    "Çelişkili": 20,
+    "Eksik": 48,
+    "Manuel tarih (geçici)": 14
+  },
+  "user_correction_preserved": "29539381",
+  "notes": "No ratios/results guessed. Placeholder dates retained as sourceDate, not treated as verified dates."
+}
