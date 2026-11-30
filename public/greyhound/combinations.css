@@ -1,0 +1,53 @@
+#combination-analysis { margin-top: 26px; }
+#combination-analysis .panel-head { align-items: flex-start; gap: 12px; }
+.combo-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.combo-filters label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.combo-filters input {
+  width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 10px; background: var(--panel2); color: var(--text); color-scheme: dark;
+}
+body.light .combo-filters input { color-scheme: light; }
+#combination-summary { margin: 14px 0; color: var(--muted); overflow-wrap: anywhere; }
+.combo-group, .combo-card { border: 1px solid var(--line); border-radius: 9px; min-width: 0; }
+.combo-group { margin: 10px 0; background: var(--bg); }
+.combo-card { background: var(--panel); }
+.combo-group > summary, .combo-card > summary {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 12px;
+  list-style: none; overflow-wrap: anywhere; justify-content: space-between;
+}
+.combo-group > summary::-webkit-details-marker, .combo-card > summary::-webkit-details-marker { display: none; }
+.combo-group > summary::before, .combo-card > summary::before { content: '+'; color: var(--accent); }
+.combo-group[open] > summary::before, .combo-card[open] > summary::before { content: '−'; }
+.combo-group > summary strong, .combo-card > summary strong { flex: 1; }
+.combo-group .pill { flex-shrink: 0; }
+.combo-cards { display: grid; gap: 8px; padding: 0 10px 10px; }
+.combo-content { padding: 0 12px 12px; }
+.combo-scroll { overflow-x: auto; }
+.combo-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.combo-table th, .combo-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.combo-table th { font-size: 12px; }
+.combo-table td { font-size: 13px; vertical-align: top; }
+.combo-table td:nth-child(2) { min-width: 105px; }
+.combo-bar { display: block; width: 100%; min-width: 36px; height: 4px; background: var(--line); margin-top: 5px; border-radius: 4px; }
+.combo-bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.combo-pair { padding: 4px 0; border: 0; color: var(--blue); background: transparent; text-decoration: underline; white-space: nowrap; font-weight: 650; }
+.combo-list { padding-left: 16px; margin: 4px 0; }
+#combination-dialog {
+  color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  width: min(680px, calc(100% - 24px)); max-height: 85vh; padding: 20px; box-shadow: var(--shadow);
+}
+#combination-dialog::backdrop { background: #0009; }
+#combination-dialog form { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+#combination-dialog h3 { margin: 0; }
+#combination-dialog-races { padding: 0; list-style: none; }
+#combination-dialog-races li { border-top: 1px solid var(--line); padding: 10px 0; }
+.combo-race-odds { display: flex; gap: 8px; flex-wrap: wrap; margin: 5px 0; }
+.combo-race-odds span { display: inline-flex; align-items: center; gap: 4px; }
+.combo-race-odds .dog { font-style: normal; }
+.combo-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  #combination-analysis .panel-head { flex-wrap: wrap; }
+  .combo-filters { grid-template-columns: 1fr 1fr; }
+  .combo-filters label:last-child { grid-column: 1 / -1; }
+  .combo-table th, .combo-table td { padding: 6px; }
+}
