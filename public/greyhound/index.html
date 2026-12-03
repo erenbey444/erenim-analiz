@@ -8522,7 +8522,7 @@ function runAIAnalysis(){
    '<div class="ai-section-title">ÖNE ÇIKAN CFC İKİLİLER</div><div class="ai-candidates">'+ranked.pairs.slice(0,3).map(x=>aiCandidateHTML(x,'pair',neighbors)).join('')+'</div>'+
    '<div class="ai-section-title">ÖNE ÇIKAN CFC ÜÇLÜLER</div><div class="ai-candidates">'+ranked.triples.slice(0,3).map(x=>aiCandidateHTML(x,'triple',neighbors)).join('')+'</div>'+
    '<div class="ai-backtest"><h3>Geriye dönük deneme · yalnızca önceki yarışlar</h3><p>Her geçmiş yarış sırayla tahmin edildi; o tahminde yalnızca daha önceki yarışlar kullanıldı. '+backtest.tested+' yarışlık denemede en üst ikili '+backtest.pairHits+'/'+backtest.tested+' kez ilk iki tazıyı birlikte buldu ('+aiPercent(backtest.pairHits,backtest.tested)+'). En üst üçlü '+backtest.tripleHits+'/'+backtest.tested+' kez ilk iki tazıyı kapsadı ('+aiPercent(backtest.tripleHits,backtest.tested)+'). Rastgele seçim tabanı: ikili 6,7% (1/15), üçlü 20,0% (3/15).</p></div>'+
-   '<p class="hint">Bu değerler geçmiş kayıtların benzerliğini ve geriye dönük denemeyi gösterir; yeni yarışın sonucu değildir. Sıralama, daha benzer yarışlara daha fazla ağırlık veren hesaplamaya dayanır.</p>'+
+   '<p class="hint">Kartlardaki yüzde, en benzer geçmiş yarışlarda görülen ham kapsama oranıdır; gelecekte kazanma olasılığı değildir. Öneri sıralamasında daha benzer yarışlara daha fazla ağırlık verilir.</p>'+
    '<button class="btn primary" id="save-analysis-race" style="margin-top:14px" type="button">Bu yarışı ve tahminleri arşive kaydet</button><p class="hint">Daha sonra Excel İşlemleri bölümünde 1. geleni, 2. geleni ve FC’yi girerek arşivi tamamlayabilirsin.</p>';
  }catch(err){status.textContent='ORANLARI KONTROL ET';box.innerHTML='<div class="notice">'+esc(err.message)+'</div>';}
 }
