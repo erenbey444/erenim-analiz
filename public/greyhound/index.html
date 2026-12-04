@@ -25,7 +25,7 @@
 .ai-section-title{font-size:12px;color:var(--muted);margin:18px 0 8px}
 @media(max-width:600px){.ai-candidates{grid-template-columns:1fr}}
 
-.ai-play-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.private-tabs{display:flex;gap:8px;margin:0 0 18px}.private-tabs .btn[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentText);font-weight:700}.private-race-list{display:grid;gap:10px}.private-race-list .match-card{margin:0}.private-race-bets{display:grid;gap:6px;margin-top:10px}.private-race-bets>div{padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:11px}.private-race-bets span{display:block;color:var(--muted);margin-top:3px}.ai-play-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
 .ai-play-row label{display:flex;align-items:center;gap:7px;cursor:pointer}
 .ai-play-row input[type=checkbox],#own-dog-options input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .ai-play-row input[type=number]{width:100px;min-width:90px;padding:8px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:6px}
@@ -45,7 +45,7 @@
 <section id="view-analysis" class="view" hidden><div class="page-heading"><div><div class="eyebrow">GLOBAL GREYHOUND</div><h1>Oranların geçmişine bak.</h1><p>Tam oran dağılımı eşleşmeleri ve aynı numaralı 4 tazıda bire bir eşleşmeler ayrı listelenir.</p></div></div><div id="analysis-slot"></div>
 
 </section>
-<div id="analysis-widget" class="analysis-grid"><section class="panel"><div class="panel-head"><div><h2>Geçmişte bu oranlar var mı?</h2><p>Yeni yarışın altı tazı oranını gir.</p></div><span class="tag">TAM + 4/6 EŞLEŞME</span></div><div class="panel-body"><form id="search-form"><div class="odds" id="odds-inputs"></div><div class="form-actions"><button type="submit" class="btn primary"><i data-icon="search"></i>Geçmişte ara <span style="margin-left:auto">→</span></button><button type="button" class="btn" id="clear">Temizle</button></div><p class="message" id="form-message" role="status"></p></form><p class="hint">Tam dağılım eşleşmesi: altı oran ve tekrar adetleri aynı.<br>4/6 eşleşme: aynı numaralı dört tazıda oran bire bir aynı, ikisinde farklı. Yuvarlama ve tolerans uygulanmaz.</p><section id="analysis-result-entry" class="panel analysis-result-panel" data-analysis-admin-only hidden><div class="panel-head"><div><h2>Yarış sonucunu gir</h2><p>Yarış kodu, tarih ve saat otomatik kayıttan gelir. Birinciyi, ikinciyi ve FC’yi yazıp kaydet.</p></div><span class="tag" id="pending-count">0 BEKLİYOR</span></div><div class="panel-body" id="pending-races"></div></section><button class="text-btn" id="real-test" style="padding:12px 0 0">Gerçek bir arşiv kaydıyla dene ↗</button><button type="button" class="btn primary" id="ai-predict" style="width:100%;margin-top:10px">Yapay Zekâ Tahmini Oluştur</button><p class="hint" id="active-archive" style="color:var(--accent)"></p></div></section><section class="panel"><div class="panel-head"><div><h2>Eşleşen yarışlar</h2><p id="results-subtitle">Sonuçlar arşivdeki kayıtlara dayanır</p></div><span id="result-count" class="pill">BEKLİYOR</span></div><div class="panel-body" id="results" aria-live="polite"><div class="empty"><div class="empty-icon"><i data-icon="search"></i></div><h3>Geçmişi keşfetmeye başla</h3><p>Altı oranı girip arama yaptığında, eşleşen yarışlar ve sonuç dağılımları burada görünecek.</p></div></div></section><section class="panel ai-panel"><div class="panel-head"><div><h2>Yapay Zekâ Tahmin Analizi</h2><p>Excel arşivindeki benzer yarışlara göre sıralanmış istatistiksel öneriler; sonuç garantisi değildir.</p></div><span class="tag" id="ai-status">ARŞİVİ BEKLİYOR</span></div><div class="panel-body" id="ai-results" aria-live="polite"><div class="empty"><div class="empty-icon">AI</div><h3>Oranları girdikten sonra tahmin üret</h3><p>İkili ve üçlü CFC önerileri geçmiş yarış verileriyle birlikte burada gösterilecek.</p></div></div></section><section id="private-content" class="panel private-coupon-panel" data-analysis-admin-only hidden><div class="panel-head"><div><h2>Mevcut Kuponlarım</h2><p>Yapay zekâ tahminlerin ve sistem dışı kendi kuponların burada takip edilir. Sonuç girilince ödeme otomatik hesaplanır.</p></div></div><div class="panel-body"><div class="stats" id="private-daily-summary"></div><div class="admin-grid own-coupon-grid"><section class="panel"><div class="panel-head"><div><h3>Kendi kuponunu ekle</h3><p>Yarışı seç, CFC türünü ve tazıları işaretle, birim tutarı yaz.</p></div><span class="tag">MANUEL</span></div><div class="panel-body"><form id="own-bet-form"><div class="toolbar" style="padding:0 0 14px"><select id="own-race" required><option value="">Sonucu bekleyen yarışı seç</option></select><select id="own-bet-type"><option value="2">2’li CFC</option><option value="3">3’lü CFC</option></select><input id="own-stake" type="number" min="0.01" step="0.01" placeholder="Birim tutar (TL)" required></div><div class="odds" id="own-dog-options"></div><p class="hint" id="own-cost-preview">2’li CFC: 2 kombinasyon. Kupon bedeli birim tutar × kombinasyon sayısı.</p><button class="btn primary" type="submit">Kuponu kaydet</button><div id="own-bet-message" class="message" role="status"></div></form></div></section><section class="panel recent"><div class="panel-head"><div><h3>Mevcut Kuponlarım</h3><p>Sonucu henüz girilmemiş kuponlar</p></div></div><div class="panel-body" id="private-bets-list"></div></section></div></div></section></div><section id="view-archive" class="view" hidden><div class="page-heading"><div><div class="eyebrow">GLOBAL GREYHOUND</div><h1>Yarış arşivi</h1><p>Oranlar, sonuçlar ve kayıtların kaynak bilgileri.</p></div><button class="btn" id="export-archive"><i data-icon="download"></i>Excel indir</button></div><div class="notice">Kayıtlar OCR çıktıları ve kullanıcı bildirimlerinden oluşur; her kaydın kaynağı ayrıca belirtilir. Eksik ve çelişkili sonuçlardan tamamlanmış sonuç üretilmez.</div><section class="panel"><div class="panel-head"><div><h2 id="archive-count">Tüm yarışlar</h2><p id="archive-source"></p></div></div><div class="toolbar"><label class="visually-hidden" for="archive-search">Yarış ID veya tarih ara</label><input id="archive-search" placeholder="Yarış ID veya tarih ara…"><label class="visually-hidden" for="archive-filter">Kayıt durumu</label><select id="archive-filter"><option value="all">Tüm kayıtlar</option><option value="complete">Sonucu dolu</option><option value="review">İnceleme gerekli</option></select></div><div class="table-wrap" id="archive-table"></div><div class="pagination"><span id="pagination-label"></span><div style="display:flex;gap:8px"><button class="btn" id="prev">← Önceki</button><button class="btn" id="next">Sonraki →</button></div></div></section></section>
+<div id="analysis-widget" class="analysis-grid"><section class="panel"><div class="panel-head"><div><h2>Geçmişte bu oranlar var mı?</h2><p>Yeni yarışın altı tazı oranını gir.</p></div><span class="tag">TAM + 4/6 EŞLEŞME</span></div><div class="panel-body"><form id="search-form"><div class="odds" id="odds-inputs"></div><div class="form-actions"><button type="submit" class="btn primary"><i data-icon="search"></i>Geçmişte ara <span style="margin-left:auto">→</span></button><button type="button" class="btn" id="clear">Temizle</button></div><p class="message" id="form-message" role="status"></p></form><p class="hint">Tam dağılım eşleşmesi: altı oran ve tekrar adetleri aynı.<br>4/6 eşleşme: aynı numaralı dört tazıda oran bire bir aynı, ikisinde farklı. Yuvarlama ve tolerans uygulanmaz.</p><section id="analysis-result-entry" class="panel analysis-result-panel" data-analysis-admin-only hidden><div class="panel-head"><div><h2>Yarış sonucunu gir</h2><p>Yarış kodu, tarih ve saat otomatik kayıttan gelir. Birinciyi, ikinciyi ve FC’yi yazıp kaydet.</p></div><span class="tag" id="pending-count">0 BEKLİYOR</span></div><div class="panel-body" id="pending-races"></div></section><button class="text-btn" id="real-test" style="padding:12px 0 0">Gerçek bir arşiv kaydıyla dene ↗</button><button type="button" class="btn primary" id="ai-predict" style="width:100%;margin-top:10px">Yapay Zekâ Tahmini Oluştur</button><p class="hint" id="active-archive" style="color:var(--accent)"></p></div></section><section class="panel"><div class="panel-head"><div><h2>Eşleşen yarışlar</h2><p id="results-subtitle">Sonuçlar arşivdeki kayıtlara dayanır</p></div><span id="result-count" class="pill">BEKLİYOR</span></div><div class="panel-body" id="results" aria-live="polite"><div class="empty"><div class="empty-icon"><i data-icon="search"></i></div><h3>Geçmişi keşfetmeye başla</h3><p>Altı oranı girip arama yaptığında, eşleşen yarışlar ve sonuç dağılımları burada görünecek.</p></div></div></section><section class="panel ai-panel"><div class="panel-head"><div><h2>Yapay Zekâ Tahmin Analizi</h2><p>Excel arşivindeki benzer yarışlara göre sıralanmış istatistiksel öneriler; sonuç garantisi değildir.</p></div><span class="tag" id="ai-status">ARŞİVİ BEKLİYOR</span></div><div class="panel-body" id="ai-results" aria-live="polite"><div class="empty"><div class="empty-icon">AI</div><h3>Oranları girdikten sonra tahmin üret</h3><p>İkili ve üçlü CFC önerileri geçmiş yarış verileriyle birlikte burada gösterilecek.</p></div></div></section><section id="private-content" class="panel private-coupon-panel" data-analysis-admin-only hidden><div class="panel-head"><div><h2>Mevcut Kuponlarım</h2><p>Yapay zekâ tahminlerin ve sistem dışı kendi kuponların burada takip edilir. Sonuç girilince ödeme otomatik hesaplanır.</p></div></div><div class="panel-body"><div class="stats" id="private-daily-summary"></div><div class="private-tabs" role="tablist" aria-label="Kupon ve yarış geçmişi"><button type="button" class="btn primary" id="private-current-tab" role="tab" aria-selected="true">Mevcut Kuponlarım</button><button type="button" class="btn" id="private-history-tab" role="tab" aria-selected="false">Geçmiş Yarışlar</button></div><div id="private-current-view"><div class="admin-grid own-coupon-grid"><section class="panel"><div class="panel-head"><div><h3>Kendi kuponunu ekle</h3><p>Yarışı seç, CFC türünü ve tazıları işaretle, birim tutarı yaz.</p></div><span class="tag">MANUEL</span></div><div class="panel-body"><form id="own-bet-form"><div class="toolbar" style="padding:0 0 14px"><select id="own-race" required><option value="">Sonucu bekleyen yarışı seç</option></select><select id="own-bet-type"><option value="2">2’li CFC</option><option value="3">3’lü CFC</option></select><input id="own-stake" type="number" min="0.01" step="0.01" placeholder="Birim tutar (TL)" required></div><div class="odds" id="own-dog-options"></div><p class="hint" id="own-cost-preview">2’li CFC: 2 kombinasyon. Kupon bedeli birim tutar × kombinasyon sayısı.</p><button class="btn primary" type="submit">Kuponu kaydet</button><div id="own-bet-message" class="message" role="status"></div></form></div></section><section class="panel recent"><div class="panel-head"><div><h3>Mevcut Kuponlarım</h3><p>Sonucu henüz girilmemiş kuponlar</p></div></div><div class="panel-body" id="private-bets-list"></div></section></div></div><div id="private-history-view" hidden><div class="panel-body"><div id="private-races-list"></div></div></div></div></section></div><section id="view-archive" class="view" hidden><div class="page-heading"><div><div class="eyebrow">GLOBAL GREYHOUND</div><h1>Yarış arşivi</h1><p>Oranlar, sonuçlar ve kayıtların kaynak bilgileri.</p></div><button class="btn" id="export-archive"><i data-icon="download"></i>Excel indir</button></div><div class="notice">Kayıtlar OCR çıktıları ve kullanıcı bildirimlerinden oluşur; her kaydın kaynağı ayrıca belirtilir. Eksik ve çelişkili sonuçlardan tamamlanmış sonuç üretilmez.</div><section class="panel"><div class="panel-head"><div><h2 id="archive-count">Tüm yarışlar</h2><p id="archive-source"></p></div></div><div class="toolbar"><label class="visually-hidden" for="archive-search">Yarış ID veya tarih ara</label><input id="archive-search" placeholder="Yarış ID veya tarih ara…"><label class="visually-hidden" for="archive-filter">Kayıt durumu</label><select id="archive-filter"><option value="all">Tüm kayıtlar</option><option value="complete">Sonucu dolu</option><option value="review">İnceleme gerekli</option></select></div><div class="table-wrap" id="archive-table"></div><div class="pagination"><span id="pagination-label"></span><div style="display:flex;gap:8px"><button class="btn" id="prev">← Önceki</button><button class="btn" id="next">Sonraki →</button></div></div></section></section>
 <section id="view-football" class="view" hidden><div class="page-heading"><div><div class="eyebrow">FUTBOL ORAN ANALİZİ</div><h1>Yeni bir oyun alanı.</h1><p>Mevcut futbol analizine geç veya yeni Misli modülünün durumunu gör.</p></div></div><div class="modules"><div class="module large"><span class="number">FUTBOL ARŞİVİ</span><h2>Mevcut futbol analizleri</h2><p>Mevcut futbol analizine ve arşivine buradan ulaşabilirsin.</p><p style="margin-top:22px"><a class="btn primary" href="/futbol">Mevcut futbol analizini aç →</a></p></div><div class="module large"><span class="number">YENİ MODÜL</span><h2>Misli Pro Lig Türkiye</h2><p>Maç öncesi oranlar, skor oranları ve gerçekleşen sonuçlar için ayrı veri yapısı.</p><p style="margin-top:22px"><span class="pill">PLANLANDI</span></p></div></div><section class="panel"><div class="panel-head"><h2>Tek çatı, ayrı arşivler</h2></div><div class="panel-body explain">Tazı yarışları ve futbol maçları ayrı modüllerde saklanacak. Aynı yönetim ekranından veri aktarımı ve kayıt denetimi yapılabilecek. Mevcut futbol analizine üstteki düğmeyle geçebilirsin.</div></section></section>
 <section id="view-admin" class="view" hidden><div class="page-heading"><div><div class="eyebrow">VERİ YÖNETİMİ</div><h1>Arşivin kontrolü sende.</h1><p>Dosyanı incele, kayıtları denetle ve Excel olarak dışa aktar.</p></div></div><section class="panel admin-login-panel"><div class="panel-head"><div><h2>Yönetici girişi</h2><p>Sonuç ve kişisel kupon kayıtları yalnızca yöneticiye açıktır.</p></div><button class="btn" id="admin-signout" hidden>Çıkış yap</button></div><div class="panel-body"><form id="admin-login-form" class="toolbar" style="padding:0"><input id="admin-email" type="email" autocomplete="email" placeholder="Yönetici e-posta adresi" required><button class="btn primary" type="submit">Giriş bağlantısı gönder</button></form><div id="admin-auth-message" class="message" role="status"></div><div id="admin-data" hidden><div class="notice">Giriş yapıldı. Yeni yarışlar ve sonuçlar merkezi arşive kaydedilir; kişisel kuponlar yalnızca bu yönetici hesabında görünür.</div></div></div></section><div class="notice">Excel içe aktarma kopyası bu tarayıcıda kalır. Yönetici hesabıyla kaydedilen oranlar, tahminler ve sonuçlar ise kalıcı yarış arşivine eklenir.</div><div class="admin-grid"><section class="panel"><div class="panel-head"><div><h2>Excel içe aktar</h2><p>Aynı arşiv şablonu · .xlsx</p></div><i data-icon="upload"></i></div><div class="panel-body"><div class="drop"><i data-icon="upload"></i><strong>Yeni arşivini seç</strong><p>Önce kayıtları kontrol et.<br>Eklemeyi onaylayana kadar arşiv değişmez.</p><label class="btn primary" for="upload">Excel dosyası seç</label><input class="visually-hidden" id="upload" type="file" accept=".xlsx"></div><div id="import-message" role="status" class="message"></div><div id="import-review" hidden class="import-review"></div><p class="hint">Dosya bu tarayıcıda işlenir. Eksik sonuçlar korunur; aynı kimlikte farklı kayıtlar çakışma listesine alınır.</p><button class="btn" id="export-admin" style="margin-top:18px"><i data-icon="download"></i>Mevcut arşivi Excel indir</button></div></section><section class="panel"><div class="panel-head"><div><h2>Arşiv sağlığı</h2><p>Kopyadaki kayıtların kontrol özeti</p></div><span class="tag">KONTROL</span></div><div class="panel-body"><ul class="checklist" id="health"></ul><div id="logs"></div></div></section><section class="panel"><div class="panel-head"><div><h2>Otomatik aktarım</h2><p>Sonraki aşama için hazırlanan akış</p></div><span class="pill">BAĞLI DEĞİL</span></div><div class="panel-body explain"><p>Bilgisayardaki arşiv → salt okunur kopya → yeni kayıt kontrolü → güvenli aktarım → merkezi arşiv.</p><p style="margin-top:14px">Kayıt programından bağımsız bir yardımcı, yalnızca tamamlanmış dosya kopyalarını okuyacak. İnternet kesilirse kuyruğunu koruyup tekrar deneyecek. Aynı yarış tekrar eklendiğinde yeni kayıt oluşturulmayacak.</p><p class="hint">Bilgisayar bağlantısı henüz kurulmadı; otomatik aktarım aktif değil.</p></div></section><section class="panel"><div class="panel-head"><h2>Yayına geçiş planı</h2></div><div class="panel-body"><ul class="checklist"><li>Yeni arayüz<span>Tasarım incelemesi</span></li><li>Merkezi veri tabanı<span>Onay sonrası</span></li><li>Yönetici kimlik doğrulaması<span>Onay sonrası</span></li><li>Bilgisayardan otomatik aktarım<span>Onay sonrası</span></li><li>Mevcut alan adına yayın<span>Onay sonrası</span></li></ul><p class="hint">Ücretsiz altyapıya öncelik verilecek. Ücretli hizmet satın alınmadı.</p></div></section></div></section>
 <footer class="footer"><span>© 2026 ERENİM ANALİZ · Veriye dayalı arşiv incelemesi</span><span>Geçmiş sonuçlar, gelecek sonucu veya kazancı garanti etmez.</span></footer></main></div>
@@ -8505,7 +8505,7 @@ function aiPercent(a,b){return b?(100*a/b).toFixed(1)+'%':'—';}
 function aiCandidateHTML(item,type,neighbors){
  const isPair=type==='pair',title=isPair?'CFC ikili · ':'CFC üçlü · ',label=item.ids.join(isPair?' × ':' · '),key=type+'-'+item.ids.join('-');
  const evidence=isPair?'ilk iki gelen tazı da bu ikiliydi':'ilk iki gelen tazının ikisi de bu üçlünün içindeydi';
- return '<article class="ai-candidate"><h3>'+title+label+'</h3><strong>'+aiPercent(item.hits,neighbors.length)+'</strong><p>'+item.hits+'/'+neighbors.length+' benzer yarışta '+evidence+'.</p><div class="ai-play-row"><label><input type="checkbox" data-ai-play="'+key+'"> Bu tahmini oynadım</label><input type="number" min="0.01" step="0.01" data-ai-stake="'+key+'" placeholder="Birim TL" aria-label="Kupon birim tutarı"></div></article>';
+ return '<article class="ai-candidate"><h3>'+title+label+'</h3><strong>'+aiPercent(item.hits,neighbors.length)+'</strong><p>'+item.hits+'/'+neighbors.length+' benzer yarışta '+evidence+'.</p><div class="ai-play-row"><input type="number" min="0.01" step="0.01" data-ai-stake="'+key+'" placeholder="Birim tutar (TL)" aria-label="Kupon birim tutarı"><button type="button" class="btn primary" data-ai-play="'+key+'">Oyna</button></div></article>';
 }
 function runAIAnalysis(){
  const box=$('#ai-results'),status=$('#ai-status');
@@ -8515,7 +8515,7 @@ function runAIAnalysis(){
   if(neighbors.length<15){status.textContent='YETERSİZ VERİ';box.innerHTML='<div class="notice">Bu oranlara dayandırabileceğim en az 15 tamamlanmış geçmiş yarış yok. Tahmin üretmedim.</div>';return;}
   status.textContent=ranked.effectiveN<10?'SINIRLI VERİ DESTEĞİ':ranked.effectiveN<20?'ORTA VERİ DESTEĞİ':'GENİŞ ÖRNEK';
   const backtest=aiBacktest(),avgSimilarity=100*neighbors.reduce((sum,n)=>sum+n.weight,0)/neighbors.length;
-  cachedCurrentPrediction={odds:query.map(x=>Number(String(x).trim().replace(',','.'))),neighbors:neighbors.length,ranked};
+  cachedCurrentPrediction={odds:query.map(x=>Number(String(x).trim().replace(',','.'))),neighbors:neighbors.length,ranked,raceId:null};
   box.innerHTML='<div class="match-summary">'+neighbors.length+' en benzer geçmiş yarış incelendi · etkin örneklem '+ranked.effectiveN.toFixed(1)+' · ortalama benzerlik puanı %'+avgSimilarity.toFixed(1)+'.</div>'+
    '<div class="ai-section-title">ÖNE ÇIKAN CFC İKİLİLER</div><div class="ai-candidates">'+ranked.pairs.slice(0,3).map(x=>aiCandidateHTML(x,'pair',neighbors)).join('')+'</div>'+
    '<div class="ai-section-title">ÖNE ÇIKAN CFC ÜÇLÜLER</div><div class="ai-candidates">'+ranked.triples.slice(0,3).map(x=>aiCandidateHTML(x,'triple',neighbors)).join('')+'</div>'+
@@ -8621,25 +8621,47 @@ function generatedRaceCode(){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
  return 'EA-'+p.year+p.month+p.day+'-'+p.hour+p.minute+p.second+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
 }
+function currentPredictionRows(){
+ const ranked=cachedCurrentPrediction.ranked;
+ return [...ranked.pairs.slice(0,3).map(x=>({type:'pair',selections:x.ids,hits:x.hits,rate:x.rate,score:x.score})),...ranked.triples.slice(0,3).map(x=>({type:'triple',selections:x.ids,hits:x.hits,rate:x.rate,score:x.score}))];
+}
+async function ensureCurrentAnalysisRace(){
+ if(cachedCurrentPrediction.raceId){
+  const existing=analysisRaces.find(r=>String(r.id)===String(cachedCurrentPrediction.raceId));
+  if(existing?.status==='completed')throw Error('Bu yarışın sonucu zaten kaydedilmiş.');
+  if(existing)return existing;
+ }
+ const {data,error}=await supabaseClient.from('analysis_races').insert({race_code:generatedRaceCode(),odds:cachedCurrentPrediction.odds,predictions:currentPredictionRows()}).select().single();
+ if(error)throw error;
+ cachedCurrentPrediction.raceId=data.id;
+ await loadAnalysisRaces();
+ return data;
+}
+async function saveAIPrediction(key,button){
+ if(!adminSession){alert('Önce Excel İşlemleri bölümünden yönetici girişi yap.');navigate('admin');return;}
+ if(!cachedCurrentPrediction){authMessage('Önce oran analizi ve tahmin oluştur.',true);return;}
+ const p=currentPredictionRows().find(x=>x.type+'-'+x.selections.join('-')===key);
+ const input=document.querySelector('[data-ai-stake="'+key+'"]'),stake=Number(input?.value);
+ if(!p||!Number.isFinite(stake)||stake<=0){authMessage('Oynamak için birim tutarı yaz.',true);input?.focus();return;}
+ if(button.dataset.played==='true')return;
+ button.disabled=true;
+ try{
+  const race=await ensureCurrentAnalysisRace();
+  const {error}=await supabaseClient.from('personal_bets').insert({race_id:race.id,source:'ai',bet_type:p.type==='pair'?2:3,selections:p.selections,unit_stake:stake});
+  if(error)throw error;
+  button.dataset.played='true';button.textContent='Oynandı';input.disabled=true;
+  authMessage('Kupon '+race.race_code+' yarışına eklendi. Kupon bedeli '+moneyTL(stake*(p.type==='pair'?2:6))+'.');
+  await loadPersonalBets();
+ }catch(err){button.disabled=false;authMessage('Kupon kaydedilemedi: '+(err.message||'Bilinmeyen hata'),true);}
+}
 async function saveAnalysisRace(){
  if(!adminSession){alert('Önce Excel İşlemleri bölümünden yönetici girişi yap.');navigate('admin');return;}
  if(!cachedCurrentPrediction){alert('Önce oran analizi ve tahmin oluştur.');return;}
  const btn=$('#save-analysis-race');btn.disabled=true;
  try{
-  const ranked=cachedCurrentPrediction.ranked;
-  const preds=[...ranked.pairs.slice(0,3).map(x=>({type:'pair',selections:x.ids,hits:x.hits,rate:x.rate,score:x.score})),...ranked.triples.slice(0,3).map(x=>({type:'triple',selections:x.ids,hits:x.hits,rate:x.rate,score:x.score}))];
-  const selected=Array.from(document.querySelectorAll('[data-ai-play]:checked'));
-  const prepared=selected.map(ch=>{
-   const key=ch.dataset.aiPlay,stake=Number(document.querySelector('[data-ai-stake="'+key+'"]')?.value);
-   const p=preds.find(x=>x.type+'-'+x.selections.join('-')===key);
-   if(!p||!Number.isFinite(stake)||stake<=0)throw Error('İşaretlediğin her tahmin için birim TL tutarını yaz.');
-   return {source:'ai',bet_type:p.type==='pair'?2:3,selections:p.selections,unit_stake:stake};
-  });
-  const {data,error}=await supabaseClient.from('analysis_races').insert({race_code:generatedRaceCode(),odds:cachedCurrentPrediction.odds,predictions:preds}).select().single();
-  if(error)throw error;
-  if(prepared.length){const saved=await supabaseClient.from('personal_bets').insert(prepared.map(x=>({...x,race_id:data.id})));if(saved.error)throw saved.error;}
-  authMessage('Yarış '+data.race_code+' koduyla arşive kaydedildi. Sonuç girişi için bekleyen yarışlara eklendi.');
-  await loadAnalysisRaces();await loadPersonalBets();
+  const race=await ensureCurrentAnalysisRace();
+  authMessage('Yarış '+race.race_code+' koduyla arşive kaydedildi. Sonuç girişi için bekleyen yarışlara eklendi.');
+  await loadAnalysisRaces();
  }catch(err){authMessage('Kayıt tamamlanamadı: '+(err.message||'Bilinmeyen hata'),true);}
  finally{if(btn)btn.disabled=false;}
 }
@@ -8654,13 +8676,17 @@ async function saveRaceResult(form){
  const first=Number(form.elements.first.value),second=Number(form.elements.second.value),fc=form.elements.fc.value;
  const message=form.querySelector('.message');
  if(first===second){message.textContent='1. ve 2. gelen farklı tazılar olmalı.';return;}
- const btn=form.querySelector('button[type=submit]');btn.disabled=true;
- const patch={result_first:first,result_second:second,fc:fc===''?null:Number(fc),status:'completed',result_saved_at:new Date().toISOString()};
- const {error}=await supabaseClient.from('analysis_races').update(patch).eq('id',race.id);
- btn.disabled=false;
- if(error){message.textContent='Kaydedilemedi: '+error.message;return;}
- authMessage(race.race_code+' sonucu arşive eklendi.');
- await loadAnalysisRaces();await loadPersonalBets();
+ if(!Number.isFinite(Number(fc))||Number(fc)<=0){message.textContent='Geçerli bir FC oranı yaz.';return;}
+ const btn=form.querySelector('button[type=submit]');btn.disabled=true;message.textContent='Sonuç kaydediliyor…';
+ const patch={result_first:first,result_second:second,fc:Number(fc),status:'completed',result_saved_at:new Date().toISOString()};
+ try{
+  const {data,error}=await supabaseClient.from('analysis_races').update(patch).eq('id',race.id).select('id,status,result_first,result_second,fc,result_saved_at').maybeSingle();
+  if(error)throw error;if(!data)throw Error('Yarış güncellenmedi. Yönetici oturumunu yenileyip tekrar dene.');
+  Object.assign(race,data);message.textContent='Sonuç kaydedildi. Bu yarış bekleyenlerden kaldırıldı.';message.style.color='var(--accent)';
+  renderAdminRaces();renderOwnRaceOptions();renderPersonalBets();
+  await loadAnalysisRaces();await loadPersonalBets();
+ }catch(err){message.textContent='Kaydedilemedi: '+(err.message||'Bilinmeyen hata');message.style.color='var(--amber)';}
+ finally{if(btn.isConnected)btn.disabled=false;}
 }
 
 function renderAdminRaces(){
@@ -8681,6 +8707,20 @@ function updateOwnCost(){
 }
 
 function personalBetRace(b){return analysisRaces.find(r=>String(r.id)===String(b.race_id));}
+function setPrivateTab(which){const current=which==='current';$('#private-current-view').hidden=!current;$('#private-history-view').hidden=current;$('#private-current-tab').setAttribute('aria-selected',String(current));$('#private-history-tab').setAttribute('aria-selected',String(!current));$('#private-current-tab').classList.toggle('primary',current);$('#private-history-tab').classList.toggle('primary',!current);}
+function renderPrivateRaceHistory(){
+ const target=$('#private-races-list');if(!target)return;
+ const completed=analysisRaces.filter(r=>r.status==='completed').sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ target.className='private-race-list';
+ target.innerHTML=completed.length?completed.map(r=>{
+  const bets=personalBets.filter(b=>String(b.race_id)===String(r.id));
+  const betRows=bets.length?'<div class="private-race-bets">'+bets.map(b=>{
+   const source=b.source==='ai'?'Yapay zekâ tahmini':'Sistem dışı kupon',status=personalBetStatus(b,r),payout=personalBetPayout(b,r);
+   return '<div><strong>'+esc(source)+' · '+(Number(b.bet_type)===2?'2’li CFC':'3’lü CFC')+' · '+esc((Array.isArray(b.selections)?b.selections:[]).join(' × '))+'</strong><span>'+moneyTL(b.unit_stake)+' birim · '+moneyTL(betTotalStake(b))+' kupon bedeli · '+esc(status)+(payout!==null?' · Kazanç '+moneyTL(payout):'')+'</span></div>';
+  }).join('')+'</div>':'<p class="hint">Bu yarışta kayıtlı kupon yok.</p>';
+  return '<article class="match-card"><div class="match-top"><strong>'+esc(r.race_code)+'</strong><span>'+esc(displayRaceDate(r))+'</span></div><div class="result">1. Tazı: '+esc(r.result_first)+' · 2. Tazı: '+esc(r.result_second)+'</div><p>FC: <strong>'+moneyTL(r.fc)+'</strong></p>'+betRows+'</article>';
+ }).join(''):'<div class="empty"><h3>Henüz geçmiş yarış yok</h3><p>Sonucu kaydedilen yarışlar burada görünür.</p></div>';
+}
 function personalBetStatus(b,race=personalBetRace(b)){
  if(!race||race.status!=='completed')return 'Bekliyor';
  const picks=(Array.isArray(b.selections)?b.selections:[]).map(Number);
@@ -8704,6 +8744,7 @@ function renderPersonalBets(){
  const staked=todays.reduce((sum,b)=>sum+betTotalStake(b),0),settledStake=settled.reduce((sum,b)=>sum+betTotalStake(b),0);
  const paid=settled.reduce((sum,b)=>sum+(personalBetPayout(b)||0),0);
  $('#private-daily-summary').innerHTML=[['Bugün oynanan yarış',races,'En az bir kupon oynanan yarış'],['Tutan yarış',hitRaces,winning.length+' kazanan kupon'],['Toplam yatırılan',moneyTL(staked),'Açık kuponlar da dahil'],['Toplam kazanç',moneyTL(paid),'Net sonuçlanan: '+moneyTL(paid-settledStake)+' · Açık kupon: '+pending.length]].map(x=>'<div class="stat"><div class="label">'+esc(x[0])+'</div><div class="value small">'+esc(x[1])+'</div><small>'+esc(x[2])+'</small></div>').join('');
+ renderPrivateRaceHistory();
  const current=personalBets.filter(b=>personalBetStatus(b)==='Bekliyor');
  $('#private-bets-list').innerHTML=current.length?current.map(b=>{const race=personalBetRace(b),label=b.source==='ai'?'Yapay zekâ tahmini':'Sistem dışı kupon';return '<article class="match-card"><div class="match-top"><strong>'+label+' · '+(Number(b.bet_type)===2?'2’li CFC':'3’lü CFC')+'</strong><span>'+esc(race?.race_code||'Yarış')+' · Bekliyor</span></div><div class="result">'+(Array.isArray(b.selections)?b.selections.map(esc).join(' × '):'')+'</div><p>'+moneyTL(b.unit_stake)+' × '+betLineCount(b)+' kombinasyon = <strong>'+moneyTL(betTotalStake(b))+'</strong></p><p class="hint">Yarış sonucu girilince FC’ye göre kazanç otomatik hesaplanır.</p></article>';}).join(''):'<div class="empty"><h3>Bekleyen kupon yok</h3><p>Analiz tahminini oynadığında veya kendi kuponunu eklediğinde burada görünür. Sonuçlanmış kuponlar ilgili yarışla birlikte Yarış Arşivi’nde görünür.</p></div>';
 }
@@ -8718,8 +8759,8 @@ $('#admin-signout').onclick=async()=>{await supabaseClient.auth.signOut();adminS
 $('#own-bet-type').onchange=()=>{document.querySelectorAll('[name=own-dog]').forEach(x=>x.checked=false);updateOwnCost();};
 $('#own-stake').oninput=updateOwnCost;
 $('#own-dog-options').innerHTML=[1,2,3,4,5,6].map(n=>'<label class="odd"><span class="visually-hidden">'+n+'. Tazı</span><span><input type="checkbox" name="own-dog" value="'+n+'"> '+n+'. Tazı</span></label>').join('');
-document.addEventListener('change',e=>{if(e.target.matches('[name=own-dog]'))updateOwnCost();if(e.target.matches('[data-ai-play]')){const key=e.target.dataset.aiPlay,stake=document.querySelector('[data-ai-stake="'+key+'"]');if(stake)stake.required=e.target.checked;}});
-document.addEventListener('click',e=>{if(e.target.closest('#save-analysis-race'))saveAnalysisRace();});
+document.addEventListener('change',e=>{if(e.target.matches('[name=own-dog]'))updateOwnCost();});
+document.addEventListener('click',e=>{const play=e.target.closest('[data-ai-play]');if(play){saveAIPrediction(play.dataset.aiPlay,play);return;}if(e.target.closest('#save-analysis-race'))saveAnalysisRace();if(e.target.closest('#private-current-tab'))setPrivateTab('current');if(e.target.closest('#private-history-tab'))setPrivateTab('history');});
 document.addEventListener('submit',async e=>{
  const resultForm=e.target.closest('[data-result-form]');if(resultForm){e.preventDefault();await saveRaceResult(resultForm);}
 });
