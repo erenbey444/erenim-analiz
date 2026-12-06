@@ -1,13 +1,21 @@
 import {publicMatch} from './public-release.mjs';
 import {istanbulDate} from './providers.mjs';
+import {publicationMatchKey} from './publication-key.mjs';
 export const SNAPSHOT_SCHEMA='erenim-public-v2.1';
 export async function buildPublicSnapshot(service,now=Date.now()){
   service.refreshFixtures();await service.bridge();
-  const start=istanbulDate(now),until=istanbulDate(now+7*86400000),matches=[];
-  for(const fixture of [...service.fixtures.values()].filter(f=>f.provider==='football-data'&&f.date>=start&&f.date<until).sort((a,b)=>(a.kickoff??'').localeCompare(b.kickoff??'')).slice(0,300)){
-    const {analysis}=await service.analysis(fixture.id);matches.push(publicMatch(fixture,analysis,now));
+  const start=istanbulDate(now),until=istanbulDate(now+7*86400000),byMatch=new Map();
+  const eligibleLeagues=new Set(service.modelReports().filter(r=>r.scope.provider==='pitchapi').map(r=>r.scope.leagueId));
+  const nativeNames=new Set(service.modelReports().filter(r=>r.scope.provider==='pitchapi'&&r.eligible).map(r=>r.scope.league));
+  const nativeForCode={PL:'Premier League',PD:'LaLiga',SA:'Serie A',BL1:'Bundesliga',FL1:'Ligue 1',DED:'Eredivisie',PPL:'Liga Portugal'};
+  // A league uses one source, instead of guessing cross-provider team identities or duplicating fixtures.
+  const replacedCodes=new Set(Object.entries(nativeForCode).filter(([,name])=>nativeNames.has(name)).map(([code])=>code));
+  for(const fixture of [...service.fixtures.values()].filter(f=>(f.provider==='football-data'&&!replacedCodes.has(f.leagueCode)||f.provider==='pitchapi'&&eligibleLeagues.has(f.leagueId))&&f.date>=start&&f.date<until).sort((a,b)=>(a.kickoff??'').localeCompare(b.kickoff??'')).slice(0,600)){
+    const {analysis}=await service.analysis(fixture.id),match=publicMatch(fixture,analysis,now),key=publicationMatchKey(fixture),prior=byMatch.get(key);
+    if(!prior||match.approved&&!prior.approved)byMatch.set(key,match);
   }
-  const models=service.modelReports().map(r=>({league:r.scope.league,model:r.selectedModel,testCount:r.testCount,calibrationCount:r.calibrationCount,eligible:r.eligible,reasons:r.reasons,logLoss:r.calibrated.logLoss,baselineLogLoss:r.baseline.logLoss,brier:r.calibrated.brier,baselineBrier:r.baseline.brier,ece:r.calibrated.ece,lower95:r.lower95,checks:r.checks??[]}));
+  const matches=[...byMatch.values()].slice(0,300);
+  const models=service.modelReports().map(r=>({id:r.id,provider:r.scope.provider,league:r.scope.league,model:r.selectedModel,testCount:r.testCount,calibrationCount:r.calibrationCount,eligible:r.eligible,reasons:r.reasons,logLoss:r.calibrated.logLoss,baselineLogLoss:r.baseline.logLoss,brier:r.calibrated.brier,baselineBrier:r.baseline.brier,ece:r.calibrated.ece,lower95:r.lower95,testStart:r.testStart,testEnd:r.testEnd,checks:r.checks??[]}));
   const snapshot={schema:SNAPSHOT_SCHEMA,generatedAt:new Date(now).toISOString(),matches,models,radar:{eligible:false,reasons:service.radarOverview().reasons},scoreFeed:null};
   validatePublicSnapshot(snapshot);
   const serialized=JSON.stringify(snapshot);
