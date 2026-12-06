@@ -16,7 +16,7 @@ export async function buildPublicSnapshot(service,now=Date.now()){
   }
   const matches=[...byMatch.values()].slice(0,300);
   const models=service.modelReports().map(r=>({id:r.id,provider:r.scope.provider,league:r.scope.league,model:r.selectedModel,testCount:r.testCount,calibrationCount:r.calibrationCount,eligible:r.eligible,reasons:r.reasons,logLoss:r.calibrated.logLoss,baselineLogLoss:r.baseline.logLoss,brier:r.calibrated.brier,baselineBrier:r.baseline.brier,ece:r.calibrated.ece,lower95:r.lower95,testStart:r.testStart,testEnd:r.testEnd,checks:r.checks??[]}));
-  const snapshot={schema:SNAPSHOT_SCHEMA,generatedAt:new Date(now).toISOString(),matches,models,radar:{eligible:false,reasons:service.radarOverview().reasons},scoreFeed:null};
+  const snapshot={schema:SNAPSHOT_SCHEMA,generatedAt:new Date(now).toISOString(),matches,models,radar:{eligible:false,reasons:service.radarOverview().reasons,requirements:service.radarOverview().requirements},scoreFeed:null};
   validatePublicSnapshot(snapshot);
   const serialized=JSON.stringify(snapshot);
   for(const [key,value]of Object.entries(service.env))if(/KEY|TOKEN|SECRET/.test(key)&&typeof value==='string'&&value.length>12&&serialized.includes(value))throw new Error('Yayın verisinde özel değer tespit edildi; aktarım engellendi.');

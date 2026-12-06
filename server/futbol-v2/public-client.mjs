@@ -8,7 +8,7 @@ async function refresh(){if(refreshing||document.hidden||document.documentElemen
  const open=new Set([...document.querySelectorAll('.match details[open]')].map(d=>d.closest('.match').dataset.id));
  const next=incoming.querySelector('.grid');if(!next)throw Error();document.querySelector('.grid').replaceChildren(...next.children);
  for(const d of document.querySelectorAll('.match details'))d.open=open.has(d.closest('.match').dataset.id);
- for(const selector of ['#updated-at','#matches-title','#models table']){const target=document.querySelector(selector),source=incoming.querySelector(selector);if(target&&source)target.replaceChildren(...source.childNodes);}
+ for(const selector of ['#updated-at','#matches-title','#models table','#radar']){const target=document.querySelector(selector),source=incoming.querySelector(selector);if(target&&source)target.replaceChildren(...source.childNodes);}
  const chosen=date.value;date.replaceChildren(...incoming.querySelector('#date').children);date.value=chosen;update();
  }catch{const at=document.querySelector('#updated-at');if(!at.textContent.includes('Bağlantı yenilenemedi'))at.textContent+=' Bağlantı yenilenemedi; son veri gösteriliyor.';}finally{refreshing=false;}}
 setInterval(refresh,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
