@@ -2,15 +2,28 @@
   "rewrites": [
     {
       "source": "/futbol",
-      "destination": "/futbol/index.html"
+      "destination": "/api/futbol-v2?view=page"
     },
     {
       "source": "/futbol/",
-      "destination": "/futbol/index.html"
+      "destination": "/api/futbol-v2?view=page"
     },
     {
       "source": "/uno",
-      "destination": "/futbol/index.html"
+      "destination": "/futbol-legacy/index.html"
+    },
+    {
+      "source": "/futbol/index.html",
+      "destination": "/api/futbol-v2?view=page"
+    },
+    {
+      "source": "/futbol/release.css",
+      "destination": "/futbol-v2/release.css"
+    },
+    {
+      "source": "/futbol/release.js",
+      "destination": "/futbol-v2/release.js"
     }
-  ]
+  ],
+  "git": {"deploymentEnabled": {"futbol-v2-feed":false,"futbol-v2-release":false}}
 }

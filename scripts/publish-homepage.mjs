@@ -8,5 +8,7 @@ if (!source.includes('const INITIAL = ') || !source.includes('Geçmişte ara')) 
 }
 await mkdir(new URL('dist/futbol/', root), { recursive: true });
 await copyFile(legacy, new URL('dist/futbol/index.html', root));
+await mkdir(new URL('dist/futbol-legacy/', root), {recursive:true});
+await copyFile(legacy, new URL('dist/futbol-legacy/index.html', root));
 await copyFile(archive, legacy);
 console.log('Published approved homepage; preserved React football and UNO entry point');
