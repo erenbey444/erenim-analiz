@@ -1,0 +1,131 @@
+ERENİM AI FUTBOL V2 — ÇALIŞAN YEREL SİSTEM VE YAYIN ADAYI
+6 Aralık 2026, İstanbul. Üretime yayın yapılmadı.
+
+ÇALIŞAN PARÇALAR
+Yerel uygulama: http://127.0.0.1:5174/futbol-v2/
+Halka açık görünüm önizlemesi: http://127.0.0.1:5174/release-preview/
+
+1. Derlenmiş React uygulaması artık Vite geliştirme sunucusu yerine localhost'a
+   bağlı Node HTTP sunucusunda çalışıyor. Yönetim API'si yalnız localhost ve
+   aynı origin ile erişilebilir. Gizli dosyalar ve eski üretim API'leri kapalı.
+   Açılışta yerel cache'deki güncel maçlar otomatik yüklenir; yeni API çağrısı yok.
+2. Veri toplayıcı, analiz ve Telegram işleyicisi tek V2 başlatıcısıyla çalışır.
+   Sunucu veya worker durunca 2 saniyeden başlayan, 60 saniyede sınırlanan
+   artan beklemeyle yeniden başlar. Gerçek süreç kapatma testinde ikisi de
+   farklı PID ile geri döndü. Ağ kesintisinde worker yaşar; sonraki döngüyü bekler.
+3. Windows Görev Zamanlayıcı mevcut kullanıcıyla, Limited/Interactive çalışır.
+   Yönetici yetkisi, kayıtlı parola veya güvenlik politikası değişikliği yok.
+   Başlatıcının çıkması durumunda Windows tarafında 1 dakika arayla 3 tekrar var.
+   Görev elle tetiklenip LastTaskResult=0 doğrulandı. Gerçek Windows yeniden
+   başlatması/oturum açılışı yapılmadı; kullanıcı uygulamaları kapatılmadı.
+4. Yerel model/kalibrasyon sistemi, günlük, haftalık ve saat dilimi raporları,
+   okunmamış bildirimler ve bağımsız Telegram kanalları korunuyor.
+   Rapor anahtarı fikstür içeriği değişince yenilenir; eski rapor güncel sayılmaz.
+5. Yorum motoru ücretsiz yerel ve deterministiktir. Son 10 maç puanı, gol atma/
+   yeme ve iç saha/deplasman geçmişi üzerinden gerekçeli karşılaştırma üretir.
+   Kaynakta varsa gerçek diziliş/teknik direktör kanıtı gösterilir. Eksik kadro,
+   pres, geçiş oyunu veya oyuncu etkisi uydurulmaz. Harici/ücretli LLM yok.
+   Bu bilgisayarda Ollama komutu bulunmadı; bir açık ağırlıklı dil modelinin
+   kurulduğu veya kullanıldığı iddia edilmiyor. Tahminler istatistiksel modellerden.
+
+MODEL YAYINI
+311.278 maçın tamamı zorla eğitime sokulmadı. Önceki incelemede 8 ligde
+156 güncel takım kimliği, 6.743 geçmiş maç, ek OpenFootball sonuçları bağlandı.
+Lig/tarih/ev-deplasman/skor kanıtı ve geçmiş zaman ayrımı korunuyor.
+Son doğrulama: Serie A 94, LaLiga 92, Championship 98 bağımsız test.
+Minimum 100 koşulu ve diğer kalite koşulları değiştirilmedi. Onaylı model 0.
+Mevcut modelleri sırf sayıyı yükseltmek için yeniden seçmek veya eski eğitim
+sonuçlarını güncel bağımsız test saymak yapılmadı.
+Telegram kanal yetkileri gerçek ağ çağrısıyla tekrar doğrulandı.
+25 güncel maç ile gönderim kontrolü: 25 engellendi, 0 mesaj gönderildi.
+Testlerde geçerli kayıt -> maç öncesi kanal, tekrar önleme, geçersizleştirme ve
+belirsiz teslimin otomatik tekrar edilmemesi geçti. Gönderim anında fikstürün
+15 dakikalık tazeliği de yeniden kontrol ediliyor.
+Yerel işleyici açık: uygun model/maç oluşursa ek bir manuel eşik geçişi gerekmez.
+
+ALTERNATİF SKOR VE GOL RADARI
+OpenLigaDB anahtarsız ücretsiz Bundesliga skor kaynağı entegre edildi.
+Gerçek sorguda 9 maç alındı. Veriler ayrı openliga-feed olayında saklanır;
+kalibre Football-data geçmişiyle veya takım kimlikleriyle otomatik birleştirilmez.
+Önceki tur/sezonun değişiklik işaretçisi sorgulanır; sadece değişince tam veri
+çekilir. Güncel tur en geç 6 saatte tekrar bulunur. Muhtemel maç penceresinde
+lig başına en çok yaklaşık 60 saniyede bir işaretçi; diğer zamanlarda 6 saat
+veya yaklaşan başlama saatine kadar önbellek. Jitter ve hata backoff'u var.
+Kaynağın saat dilimsiz lastUpdateDateTime alanı UTC gibi yorumlanmaz.
+Bu nedenle gerçek kayıtların kaynak -> alım gecikmesi 'Ölçülemedi'.
+Canlı durum/maç dakikası da sırf başlama saatinden üretilmez.
+ODbL atfı ve bağlantısı görünür. Üçüncü taraf takım logoları indirilmedi.
+
+Radar için hâlâ eksik: şut, isabetli şut, korner, şut bazlı xG, güvenilir
+güncelleme zamanı ve 1/3/5/10 dakika olay serisi, bağımsız doğrulanmış gol modeli.
+Soccer Data ücretsiz planının 5 dakika önbelleği, mevcut 90 saniye koşulunu
+karşılamıyor. Football-data ücretsiz sonuçları gecikmeli. Bu kaynaklar için
+canlı gol tahmini veya @erenim_golradar'a gol bildirimi etkinleştirilmedi.
+Bir ücretsiz sağlayıcının hiçbir zaman mümkün olmadığı iddia edilmiyor;
+incelenen kaynaklar şu an bu koşulları doğrulamıyor.
+
+YAYIN ADAYI VE SINIRLAR
+prepare-release.mjs yalnız yerel dosyalar ve mevcut önbellekle çalışır;
+provider API, deployment CLI, git push veya üretim veritabanı çağırmaz.
+.local/futbol-v2/release-latest.json son aday klasörünü gösterir.
+Adayda 103 gelecek maç için profesyonel, filtrelenebilir halka açık görünüm var.
+Yönetici/token/ayar/özel geçmiş/veritabanı içermez. Doğrulanmamış olasılıklar
+kamusal HTML'e dahil edilmez. Geçerli olasılıkların da tazelik sonu görünür.
+Kaynak metinleri HTML kaçışından geçer; dış script veya CDN yok.
+Bu aday STATİK BİR VERİ KESİTİDİR; otomatik uzak site güncellemesi henüz yok.
+Onaydan sonra yayın anında tekrar oluşturulmalı; günlük güncelleme aktarımı
+ayrıca kurulmadan 'sürekli güncel platform' diye yayımlanmamalı.
+Yerel yönetim ve Telegram bu sırada bilgisayar açıkken çalışmaya devam eder.
+
+YAYIN ONAYINDAN SONRA UYGULANACAK PLAN
+1. Mevcut bağlı Vercel projesi ve üretim deployment ID'sini salt okunur teyit et.
+   Yeni Vercel veya Supabase projesi kurma. Mevcut deployment ID'sini geri dönüş
+   kaydına yaz; mevcut ID teyit edilmeden production promotion yapma.
+2. Aynı adayda overlay/futbol ve vercel.proposed.json incelenir. /futbol yeni
+   görünüme gider; eski React futbol + UNO girişi /futbol-legacy/index.html'de
+   korunur. /uno için önerilen rewrite eski React girişini korur.
+3. Mevcut API dosyaları ve yarış modülleri proje kökünde korunur. Hazırlanan
+   site/ klasörü tek başına yeni proje olarak yayımlanmaz; aksi halde mevcut
+   serverless API'ler kaybolur. Normal build'in fetch-history adımı bu yerel
+   hazırlıkta çalıştırılmadı; mevcut public/resources korunarak Vite derlendi.
+4. Onaylı aday mevcut proje üzerinde staging/preview olarak sınanır. Yarış
+   ana sayfası, Hititbet/Global Greyhound yolları ve mevcut API yanıtları
+   kontrol edilmeden production domain'e geçirilmez.
+5. Yalnız onaylanan kapsam production'a alınır. Tam otomatik veri aktarımı
+   kurulmadıysa bu sınır açıkça korunur; ücretli servis veya gizli tünel açılmaz.
+
+GERİ DÖNÜŞ
+Her aday rollback-source/ altında 48 takipli özgün kaynak dosyasını ve SHA256
+listesini içerir. Hazırlık öncesi/sonrası kaynak hash'leri aynı doğrulandı.
+site/index.html özgün public/greyhound/index.html ile birebir eşleşiyor.
+En güvenli üretim geri dönüşü önceden kaydedilen mevcut Vercel deployment'ına
+rollback'tir. Kaynak geri dönüşünde yalnız onaylı futbol giriş ve yönlendirme
+değişiklikleri geri alınır; tüm klasörleri körlemesine silen bir komut yok.
+Üretim DB migration olmadığından DB rollback gerekmez. Canlı DB'ye dokunulmadı.
+SQLite WAL dosyalarını çalışırken kopyalamak güvenilir DB yedeği sayılmaz;
+bu kaynak yedeği yerel çalışma veritabanının yedeği diye sunulmuyor.
+
+KANITLAR
+53 V2 testi ve mevcut uygulamanın 5 testi geçti. TypeScript ve iki uygulamanın
+Vite derlemesi başarılı. Gerçek server/worker süreç kurtarması başarılı.
+HTTP 200: yerel uygulama ve yayın önizlemesi. Özel dosyalara erişim, cross-site
+yazma ve API hata sonrası çalışma testleri geçti.
+Tarayıcıda Genoa–Torino gerçek maç yorumu ve arama filtresi doğrulandı.
+390px mobil kontrolde yatay taşma yok. Üretime yayın yok; satın alma yok.
+
+KAYNAKLAR
+https://www.openligadb.de/en/terms-of-use
+https://www.openligadb.de/lizenz
+https://api.openligadb.de/swagger/v1/swagger.json
+https://soccer-data.co/pricing
+https://soccer-data.co/docs/concepts/rate-limits
+https://www.football-data.org/pricing
+
+ÜRETİM SALT OKUNUR ÖN KONTROLÜ
+Mevcut proje: erenim-analiz (prj_N9BbQLxn0xRpDeMwVxmYxzAOE3dD).
+erenimanaliz.com ve www.erenimanaliz.com aynı READY production deployment'a bağlı:
+dpl_2EGEoSha8bcXsbuv3nYj9VmVUsMd
+Üretim Git SHA: 62f9b5fb8ff2435cc17cc12d496404b841c8eb3c (main).
+Bu kayda yalnız okuma yapıldı; yeni deployment veya yönlendirme oluşturulmadı.
+.local/futbol-v2/production-baseline.json geri dönüş hedefini içerir; yayın
+anında tekrar teyit edilmelidir.

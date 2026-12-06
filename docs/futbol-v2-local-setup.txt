@@ -1,0 +1,46 @@
+ERENİM AI FUTBOL V2 — YEREL ÇALIŞTIRMA
+Node.js 24 gerekir (node:sqlite kullanılıyor). Yeni paket kurulmadı.
+Dal: futbol-v2. Henüz commit, push, merge veya deployment yok.
+
+Klasör: C:\Users\eren_\OneDrive\Desktop\erenimanalizcom
+npm run dev:v2
+Adres: http://127.0.0.1:5174/futbol-v2/
+npm run test:v2
+npx --no-install tsc --noEmit
+npm run typecheck:v2
+npm run build:v2
+npm run preview:v2
+Önizleme adresi: http://127.0.0.1:4174/futbol-v2/
+Yerel tek worker döngüsü: npm run worker:v2 -- --once
+Sürekli yerel worker: npm run worker:v2 (önce dev:v2 çalışır olmalı).
+
+V2 geliştirme sunucusu 127.0.0.1'e bağlanır. publicDir kapalı; eski /api
+proxy yok. /api/futbol-v2 dışındaki API yolları 403 döndürür. Tarayıcı CSP
+yalnız bu kaynağa bağlantı verir; Supabase/Telegram gibi dış bağlantılar yok.
+Yerel POST'lar origin ve rastgele oturum anahtarı kontrolünden geçer.
+Sunucu .env.local içinden yalnız FOOTBALL_V2_ önekli değerleri alır.
+Gerçek anahtar dosyasını metin düzenleyicide yerelde hazırlayın; Git'e eklemeyin:
+
+FOOTBALL_V2_API_FOOTBALL_KEY=<V2 için ayrı anahtar>
+FOOTBALL_V2_TELEGRAM_BOT_TOKEN=<isteğe bağlı bot token>
+FOOTBALL_V2_TELEGRAM_PREMATCH_CHAT_ID=<birinci kanal>
+FOOTBALL_V2_TELEGRAM_RADAR_CHAT_ID=<ikinci farklı kanal>
+
+Bu dosyada gerçek anahtar yok. API_FOOTBALL_KEY, SUPABASE_SERVICE_ROLE_KEY,
+GITHUB_EDITOR_TOKEN gibi üretim değişkenleri V2 tarafından kullanılmaz.
+Anahtarlar eklendikten sonra dev:v2 sunucusu yeniden başlatılır.
+Telegram değişkenleri tanımlı olsa bile gerçek gönderim kodu etkin değil;
+iki ayrı yerel outbox ve açıkça etiketli bağlantı simülasyonu kullanılır.
+
+Yerel durum: .local/futbol-v2/platform.sqlite (ve SQLite WAL/SHM dosyaları).
+Yedek: .local/futbol-v2/backups/<zaman>/manifest.json ve kaynak kopyaları.
+Araştırma verisi: .local/futbol-v2/archive/...-v1.1.0/.
+.local/, dist-futbol-v2/ ve .env.* Git dışında. .local/ veri sunucusu değildir.
+dist-futbol-v2 yalnız ayrı V2 derlemesidir; mevcut dist ve vercel.json
+V2 tarafından değiştirilmez. Normal eski derleme henüz V2'yi yayınlamaz.
+
+Bu sunucu KAMUYA AÇIK BARINDIRMA İÇİN HAZIR DEĞİLDİR: uygulama rolleri,
+kalıcı paylaşımlı depo ve barındırılmış işleme henüz yok. Bilgisayar kapalıysa
+yerel worker çalışmaz. İlerideki yayın için mevcut Supabase içinde izole
+futbol şeması/izinleri veya ayrı onaylı depo tasarlanmalıdır; üretim değişikliği
+bu adımda yapılmadı. Eski futbol kaynakları ve yarış tabloları korunur.

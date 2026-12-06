@@ -1,0 +1,107 @@
+FUTBOL V2 — ARŞİV KULLANIM KARARI
+Tarih: 5 Aralık 2026
+
+AMAÇ VE KAPSAM
+Bu adım V2 platformunun tamamını kurmaz. Mevcut futbol arşivinin yararlı
+alanlarını yeni, çevrimdışı bir araştırma veri kümesine ayırır. Eski futbol
+arayüzü, yarış sistemi, Supabase ve üretim servisleri değiştirilmez. Yeni veri
+kümesinin kullanıcı arayüzünde arşiv ekranı olarak gösterilmesi gerekmiyor.
+
+KAYNAK VE KAYIPSIZ SAKLAMA
+Kullanımdaki history-compact-v4.json: 298.162 kayıt.
+Asıl Excel: 311.294 veri satırı. Ek 13.132 satır, eski dönüştürücünün oran
+eksikliği nedeniyle atladığı kayıtlar. Oran eksikliği skor temelli kullanım
+için otomatik ret nedeni değildir.
+Kaynaklar değiştirilmeden ayrı yedekler alındı; SHA-256 özetleri manifestte.
+Tüm çıktılar /.local/ altında; .git/info/exclude ile Git dışında tutuluyor.
+Bu dizin Vite public veya src dizini altında değildir; üretim ön yüzüne
+paketlenmez. Yeni veri kümesi herhangi bir üretim tablosuna yüklenmedi.
+
+ASIL KULLANILACAK ALANLAR
+Tarih, lig etiketi, ev sahibi/deplasman etiketi ve tam maç skoru korunur.
+Maç sonucu etiketi skorla tutarlı olarak türetilir. Skorlar, gol ortalamaları,
+sonuç/karşılıklı gol/alt-üst hedefleri ve yalnızca önceki maçlara dayalı
+form hesapları için araştırma girdisi olabilir.
+core-results.jsonl.gz içinde yalnızca bu alanlar ve kaynak Excel satırı var.
+Skor bir tahmin girdisi olarak aynı maçın sonucunu sızdırmak için kullanılamaz;
+hedef değişkendir, gelecek maçların geçmiş özelliklerine katkı verir.
+
+DOĞRUDAN MODEL GİRDİSİ OLMAYACAK ALANLAR
+MS1/MSX/MS2 oranları silinmez, reference-only-odds.jsonl.gz içinde saklanır.
+Oran zamanı, maç öncesi/canlı durumu ve kaynak bookmaker bilinmediğinden
+maç öncesi özellik veya değerli bahis iddiası için kullanılmaz.
+Alt/üst oran sütunları yoktur; eksik değerler uydurulmaz, doldurulmaz.
+Ham Sonuç etiketi skordan türetilebilen bir tekrardır; ham kopyada korunur.
+Liglerin az maç içermesi veya kayıtların eski olması tek başına ret sebebi
+değildir. Yeni modelde tarihsel ağırlıklandırma ve lig bazlı yeterlilik ayrı
+doğrulanmalıdır; bu dosyada keyfi lig listesiyle kayıt silinmez.
+
+İNCELEME İÇİN AYRILAN KAYITLAR
+311.278 kayıt core-results araştırma adayına alındı; 16 kayıt dışarıda:
+- 15 kayıtta normalleştirilen ev ve deplasman takım etiketleri aynı.
+- 1 kayıtta taraflardan biri 20'den fazla gol atmış (26 gol).
+Bunlar kesin hatalı ilan edilmez; sağlayıcı doğrulamasına kadar dışarıda.
+excluded-rows.jsonl.gz orijinal satırı ve dışlama gerekçesini birlikte taşır.
+Politika ayrıca geçersiz tarih/skor, bugünün/geleceğin sonuçları, eksik kimlik,
+aynı gün aynı kimlikte çelişen skor ve mükerrer kayıtları kontrol eder.
+Her kaynak satır tam olarak bir kez ya çekirdek ya dışlama dosyasına gider.
+
+NE İÇİN YETERLİ DEĞİL?
+En yeni arşiv tarihi 15 Eylül 2026; inceleme tarihinde 81 gün geride.
+Güncel form, gerçek son 5/10/20 maç, dinlenme ve fikstür yoğunluğu için
+kesintisiz ve güncel fikstür sağlayıcısı gerekir.
+Saat, zaman dilimi, maç bitiş durumu, normal süre/uzatma ayrımı ve kalıcı
+sağlayıcı takım/lig/maç kimliği yok. Metin etiketleri kesin kimlik değildir.
+Takım adları lig içinde korunur; aksanları silerek farklı ekipler birleştirilmez.
+Maç gerçekliği ve skor doğruluğu bağımsız sağlayıcıyla doğrulanmış değildir.
+Dolayısıyla çıktı araştırma adayıdır, doğrulanmış üretim eğitim kümesi değildir.
+U23, kadın, rezerv ve farklı ligler bir üst takımla otomatik birleştirilmez.
+xG, xGA, şut, baskı, kadro, sakatlık, teknik direktör, ilk yarı skoru ve canlı
+zaman damgalı olaylar yok. Gol Radarı veya taktik/oyuncu modeli bu arşivle
+doğrulanamaz. Bunların yerine gol ortalamasına xG adı verilmez.
+
+KATKIYI ÖLÇME
+İki sabit araştırma modeli aynı uygun maçlar üzerinde karşılaştırılır:
+1. Yalnız önceki lig maçlarının gol ortalamasından bağımsız Poisson.
+2. Son 20 mevcut takım maçının hücum/savunma ortalamasını lig ortalamasına
+   yumuşatan Poisson. Ağırlıklar sabit; otomatik hiperparametre araması yok.
+Asgari destek: önceki 100 lig maçı ve her iki takımın en az 5 önceki maçı.
+Aynı güne ait sonuçlar o günün hiçbir tahminine giremez. Saat bilinmediği
+için yalnızca önceki günler kullanılır. Önceki test gününün sonucu, sonraki
+gün için artık gözlenebilir geçmiş olur; değerlendirme walk-forward'dır.
+2025 doğrulama dönemi model seçer; 2026 ayrılmış test dönemidir.
+Log loss ve çok sınıflı Brier skoru raporlanır; düşük değer daha iyidir.
+Bu araştırma kalibrasyon, bahis kazancı, canlı skor tahmini veya tüm liglerde
+genelleme kanıtı değildir. Yeni sağlayıcı verisiyle kimlik/sonuç doğrulaması
+ve kalibrasyon tamamlanmadan üretimde olasılık yayımlanmaz.
+Sonuçların sayısal değerleri sürümlü manifest.json ve quality-report.json'da.
+1.1.0 sonucunda 2025 doğrulama kümesi 52.782 maçtır. Log loss:
+lig tabanı 1.06548, takım formu 1.01303. Bu dönemde takım formu seçildi.
+2026 ayrılmış testte 38.820 ortak uygun maç üzerinde:
+- Lig tabanı: log loss 1.06429, Brier 0.64379.
+- Takım formu: log loss 1.01414, Brier 0.60752.
+Brier burada üç sonuç sınıfındaki kare hataların toplamının maç ortalaması.
+Sonuç, geçmiş skor/takım bilgisinin bu basit lig tabanına göre katkısını
+gösterir. Tek tek eklenen 13.132 kaydın ayrıca fayda sağladığı veya pazar
+oranlarının geçildiği iddia edilmez; bunun için eşleştirilmiş ek deney gerekir.
+Bağımsız doğruluk, kalibrasyon ve belirsizlik aralığı henüz doğrulanmamıştır.
+
+YENİDEN ÜRETME VE DOĞRULAMA
+Dal: futbol-v2.
+node --test scripts/futbol-v2/archive-quality.test.mjs
+node scripts/futbol-v2/archive-audit.mjs YYYY-MM-DD
+node scripts/futbol-v2/verify-archive.mjs <çıktı-dizini>
+Aynı kaynak/tarih/politika dizini varsa betik üzerine yazmayı reddeder.
+Yeni tarih veya politika sürümü yeni dizin üretir; eski yedekler korunur.
+1.0.0 ilk kompakt JSON incelemesidir; nihai seçimde kaynak Excel'i okuyan
+1.1.0 esas alınır. Veri kümesini npm build veya uygulama kendiliğinden okumaz.
+Yalnız core-results dosyası ilerideki çevrimdışı futbol eğitim hattına adaydır;
+dışlama ve referans dosyaları model özelliklerine otomatik dahil edilmez.
+
+DOĞRULAMA SONUCU
+Üç kaynak yedek ve mevcut asıllar SHA-256 ile eşleşti. Tüm kaynak satırlar
+çekirdek/dışlama dosyalarıyla sayısal olarak bire bir uzlaşıyor. Çekirdeğe
+oran veya hariç tutulan ham alan sızmadığı denetlendi. Yeni 7 veri/politika
+testi geçti. Mevcut testler yeniden çalıştırıldığında yarış tarafındaki aynı
+6 başlangıç hatası dışında yeni hata görülmedi. Takip edilen eski uygulama,
+API, yarış, bağımlılık ve derleme ayarlarında Git farkı yok.

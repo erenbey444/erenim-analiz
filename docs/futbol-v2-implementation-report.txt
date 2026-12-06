@@ -1,0 +1,145 @@
+ERENİM AI — FUTBOL V2 UYGULAMA VE DOĞRULAMA RAPORU
+6 Aralık 2026 — futbol-v2 dalı, yerel geliştirme sürümü
+
+ÖZET
+Arşiv çalışmasının ötesine geçilerek ayrı futbol uygulaması, yerel API,
+istatistiksel hesaplama motoru, veri adaptörü, yerel kayıt deposu, Gol Radarı
+hazırlık mantığı, bildirim merkezi, iki Telegram simülasyon kuyruğu ve
+yönetici ekranları kodlandı. Bu sürüm üretime hazır veya kalibre tahmin
+hizmeti olarak sunulmuyor. Veri/abonelik bekleyen özellikler kapalı.
+
+1. KORUMA VE İZOLASYON
+Eski futbolun takip edilen 40 kaynak/ayar dosyası SHA-256 manifestiyle
+.local/futbol-v2/backups/ altına kopyalandı. Bu 40 dosyadan yalnız package.json
+V2 komutlarını eklemek için değişti; bağımlılıklar ve kilit dosyası değişmedi.
+Yeni arayüz futbol-v2/ui/ altında. Ortak Tailwind taramasına girmiyor.
+Eski derlemenin CSS ve JavaScript çıktı dosyası özetleri ilk derlemeyle aynı
+kaldı; yeni stil sistemi eski sayfalara karışmıyor. vercel.json değişmedi.
+Global Greyhound, Hititbet, ERENİM AI yarış, arşiv ve kupon kodları korunuyor.
+analysis_races, personal_bets ve başka üretim tablolarına işlem yapılmadı.
+V2 kendi SQLite dosyasına yazıyor; Supabase istemcisi veya üretim API proxy
+yok. Eski /api yolları ve .local/.env HTTP erişimi 403 ile engelleniyor.
+Host/origin, POST oturum anahtarı ve istek boyutu denetleniyor. Anahtarlar
+istemci paketine geçmiyor. Önceki üretim proxy ayarlı yerel önizleme durduruldu.
+
+2. İSTATİSTİKSEL VE TAKTİK MOTOR
+server/futbol-v2/model.mjs:
+- Son 5/10/20 arşiv maçı, puan, gol ortalamaları, ev/deplasman ve H2H.
+- Lig ortalamasıyla yumuşatılmış hücum/savunma, bağımsız Poisson dağılımı.
+- 1/X/2, 2.5 alt/üst, karşılıklı gol ve olası skor dağılımları.
+- Aynı gün ve gelecekteki sonuçları özelliklerden dışlama; kronolojik sıra.
+- Sağlayıcı kimlikli veriyi doğrulanmamış metin arşiviyle birleştirmeme.
+- Kadro/diziliş/koç ve sağlanmış şut/isabet/topa sahip olma bilgisinden
+  olgusal, izlenebilir açıklama; veri olmayan durumda taktik yorum üretmeme.
+Gerçek tarihsel Instituto – E. Rio Cuarto kaydı üzerinde araştırma hesabı
+API ve tarayıcıda doğrulandı. Gol oranı şut bazlı xG diye sunulmuyor.
+API-football kimlikli güncel veri/kalibrasyon olmadığı için publishEligible
+kapısı halen kapalı. İlk yarı, oyuncu etkisi, dinlenme/fikstür yoğunluğu,
+teknik direktör oyun anlayışı ve taktik senaryolar tam veriyle geliştirilmelidir.
+Dixon-Coles, Elo ve XGBoost karşılaştırması henüz tamamlanmadı; Poisson
+araştırma sonucu en iyi üretim modeli olarak ilan edilmedi.
+
+3. VERİ VE GEÇMİŞ TAMAMLAMA
+server/futbol-v2/providers.mjs / service.mjs:
+- Kaynak ID, lig/takım ID, kickoff, statü, skor ve alım zamanı sözleşmesi.
+- API-Football GET adaptörü; günlük kota, 60 saniyelik önbellek, eşzamanlı
+  istek paylaşımı, zaman aşımı ve sağlayıcı hata kontrolü.
+- Fikstür, kadro, istatistik, olay ve sakatlık ayrıntıları için uçlar.
+- Sahadan önizlemesi gerçek yanıtı okur; fallback/demo maç içermez.
+- 16 Eylül sonrası geçmiş için 7 gün/1–5 lig sınırında plan ve aktarım.
+- Her parçada ilerleme/kısmi hata kaydı; provider ID ile tekrar birleştirme.
+Tarayıcıda 6 Aralık için 408 kaynak fikstürü, takım araması ve listeleme
+doğrulandı. Kaynağın doğruluğu/yeniden yayın lisansı bağımsız doğrulanmadı.
+V2 API anahtarı yok; gerçek 81 günlük API-Football aktarımı yapılmadı.
+Güncel geçmiş, takım kimlik eşlemesi, kaynak gecikmesi ve lig coverage eksik.
+
+4. GOL RADARI
+server/futbol-v2/radar.mjs:
+- 1/3/5/10 dakika pencereleri, sayaç farkları, aralık boşluğu/reset kontrolü.
+- Şut, isabet, korner, xG ve varsa tehlikeli atak alanları.
+- Eksik istatistik, eski/gelecek kaynak zamanı ve oyun dışı statüde susma.
+- Ayrılmış test/kalibrasyon kanıtı ve geçerli model katsayısı gereksinimi.
+- Uygun modelde lojistik olasılık, kaynak→alım ve alım→işleme gecikmeleri.
+Yerel worker, API anahtarı varsa en çok 5 canlı maçın gerçek istatistik
+snapshot'larını kaydeder. API alım saati olay saati yerine geçirilmez.
+Şu an canlı eğitim/kalibrasyon modeli ve kaynak olay zamanı yok; bu nedenle
+gerçek gol tahmini, baskı grafiği veya Telegram gol bildirimi yayımlanmıyor.
+Eğitim seti, pencere etiketleme, kalibrasyon, olay sonrası gol/geçersiz sinyal
+sonuçlandırması ve canlı gecikme ölçümleri henüz tamamlanmadı.
+
+5. ARAYÜZ VE BİLDİRİMLER
+Ana panel, günün/haftanın maçları, maç öncesi analiz, canlı maçlar, Gol
+Radarı, lig listesi, geçmiş/başarı, bildirim ve yönetim menüleri eklendi.
+Maç detayı: model dağılımı, olası skorlar, form, H2H ve veri eksikleri.
+Lig görünümü mevcut yüklenen fikstürü gruplar; tam sıralama/tüm lig analiz
+motoru olarak sunulmuyor. Gerçek logolar yokken takımlar harf simgesiyle
+gösteriliyor. Eksik istatistik için sahte grafik veya performans yok.
+Bildirimlerde kalıcı okunma durumu, sayaç, tümünü okundu, tekrar engelleme,
+15 saniyelik görünür sayfa kontrolü, isteğe bağlı ses ve hareket kapatma var.
+prefers-reduced-motion destekleniyor. Bildirim fixture ID taşıyorsa analize
+yönlendiriliyor. Ayrı yerel sistem olayları da bildirim oluşturabiliyor.
+Mobil menü kapalıyken inert; 390 piksel görünümde yatay taşma görülmedi.
+API-Football anahtarı varsa canlı görünüm en az 60 saniyede yenilenir;
+Sahadan önizlemesi sürekli arka plan scraper'ına dönüştürülmedi.
+Veri alım zamanı ve eski veri durumu gösterilir; kaynak gecikmesi bilinmiyorsa
+bu ayrıca belirtilir.
+
+6. TELEGRAM VE İŞLETİM
+server/futbol-v2/telegram.mjs:
+Maç öncesi ve radar ayrı kanal türü/konfigürasyonuyla izlenir. Mesaj kanalı
+doğrulanır, içerik özetiyle yinelenen kuyruk kaydı engellenir. Gerçek tahmin
+simülasyon kuyruğuna bile doğrulanmadan alınmaz. Bağlantı testleri açıkça
+test mesajıdır. Ağ gönderim fonksiyonu bu sürümde etkinleştirilmedi.
+Tarayıcıdan iki ayrı kanal testi yerel outbox ve iki sistem bildirimi üretti.
+Okunmamış sayaç 2 oldu, tümünü okundu ile 0 oldu. Harici gönderim olmadı.
+Bot token/iki farklı chat ID eksik; kanallarda botun yetkisi henüz doğrulanmadı.
+worker:v2 komutu sunucudan veri toplama/analiz/sonuç işleme döngüsünü yürütür.
+--once kontrolü, anahtar olmadığını belirterek güvenli blocked sonucu verdi.
+Barındırılmış worker, zaman dilimine göre rapor zamanlayıcısı ve gerçek
+Telegram gönderim/retry altyapısı henüz yok; bilgisayar kapalıysa çalışmaz.
+
+7. BAŞARI İSTATİSTİKLERİ VE YÖNETİM
+Yerel SQLite tahmin kaydı başlama öncesi olmalı; SQL UPDATE/DELETE
+tetikleyiciyle reddediliyor. Sonuç ayrı olaydır; tekrar sonuç değişimi yok.
+Bu, uygulama seviyesinde korumadır; OS dosya yöneticisine karşı bağımsız,
+imzalı ve dış denetimli değiştirilemez arşiv garantisi değildir.
+Sağlayıcıdan FT sonucu geldiğinde log loss, çok sınıflı Brier ve doğruluk
+hesaplanır; model/lig/gün/hafta/ay/yıl grupları hazırlanır. Dönemler İstanbul
+takvimine göre hesaplanır; hafta pazartesi başlar. Gece yarısı ve hafta sınırı
+otomatik testle doğrulandı.
+Araştırma testleri ile gerçek tahmin başarısı ayrı gösterilir. Henüz gerçek
+yayımlanmış tahmin olmadığı için başarı oranı uydurulmaz.
+Yönetim: lig ID filtreleri, API bütçesi, toplama sıklığı, modül tercihleri,
+saat aralıkları, veri tamamlama planı, worker döngüsü ve hata günlükleri.
+Herkese açık kimlik doğrulama/rol sistemi henüz yok; sadece localhost.
+
+8. DOĞRULAMA
+- 21/21 V2 otomatik testi başarılı (7 arşiv + 14 platform).
+- V2 TypeScript ve eski TypeScript kontrolleri başarılı.
+- V2 ayrı derlemesi başarılı; mevcut Vite derlemesi + postbuild başarılı.
+- Mevcut 17 testte 11 başarılı, başlangıçtaki aynı 6 yarış hatası devam ediyor.
+  Yeni yarış hatası yok; rapor .local/futbol-v2/regression-after-v2.txt.
+- Üç arşiv aslı ve yedekleri SHA-256 ile eşleşti; toplamlar uzlaşıyor.
+- HTTP eski API, .env ve .local istekleri 403; cross-origin ve anahtarsız
+  yerel yazmalar engellendi. Radar eski/eksik veride olasılık döndürmedi.
+- Tahmin kayıt değiştirme, sonuç tekrar yazma, kanal karışması ve veri
+  sızıntısı senaryoları otomatik testlerle kontrol edildi.
+- Tarayıcıda panel/araştırma/fikstür/arama/iki kanal simülasyonu/bildirim
+  okunması ve mobil taşma kontrol edildi; test edilen akışlarda tarayıcı
+  hata/uyarı kaydı yoktu. Uygulama geliştirme günlüğünde düzeltilmiş bir
+  Telegram import hatasının eski kaydı korunuyor; günlük silinmedi.
+  Kaynak dizini taşınırken önceki geliştirme sekmesinde geçici HMR hataları
+  oluştu; yeni derlenmiş önizleme sekmesinde hata/uyarı yok. Mobil menü ve
+  okunmuş bildirimlerin yeni oturumda kalıcılığı ayrıca doğrulandı.
+- API-Football ücretli erişimi, gerçek canlı model ve gerçek Telegram
+  gönderimi, bağlantılar olmadığı için uçtan uca doğrulanamadı.
+
+9. DEVAM İÇİN
+Çalışan sürüm: http://127.0.0.1:5174/futbol-v2/
+Kurulum: docs/futbol-v2-local-setup.txt
+Kapsam/abonelik/maliyet: docs/futbol-v2-services-and-costs.txt
+Öncelik: V2 anahtarı ve lisans/kapsam → eksik geçmiş ve kimlik eşleme →
+model karşılaştırması/kalibrasyon → canlı olay toplama/doğrulama → barındırma
+ve gerçek Telegram gönderimi. Bu işlemler için yeni servis satın alınmadı.
+Yeni Supabase/Vercel projesi, üretim veritabanı değişikliği, GitHub push,
+main merge veya canlı deployment yapılmadı.

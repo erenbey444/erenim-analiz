@@ -1,0 +1,130 @@
+FUTBOL V2 — ARŞİVLE MODEL GELİŞTİRME VE ÇALIŞMA DÜZELTMELERİ
+6 Aralık 2026. Önceki doğrulama raporuna ek güncel durum.
+
+UYGULANAN DÜZELTMELER
+1) Olay günlüğünün son N satırı yerine ayrı fixture_cache tablosu.
+   Tüm eski fikstür olayları kayıpsız taşındı; son durum ID ile güncelleniyor.
+   Yalnız fetchedAt değiştiğinde yeni denetim olayı üretilmiyor. Kaynaklar
+   arası yerel işlemlerin güncellemeleri revision sayacıyla canlı servise gelir.
+   events(kind,id) indeksi ve model/analiz önbellekleri eklendi.
+2) Yeniden yükleme sırasında kapanan SQLite'a hata yazılması sunucuyu
+   düşürebiliyordu. Kapalı bağlantı ve kapanmış HTTP yanıtı güvenle ele alınıyor.
+   Supervisor kendi V2 sunucusunu sınırlı sayıda yeniden başlatabilir.
+3) Büyük karşılaştırma ayrı yerel Node işi olarak çalışıyor; ana paneli
+   kilitlemiyor. Başlatma isteği testte 163 ms'de kabul edildi. İş çalışırken
+   bootstrap yanıtı alınabildi. Tamamlanmış sonuçlar kalıcı yerel kayıtta.
+4) Eski bir denetim kaydı daha yeni görünse bile aktif veri köprüsüne ait
+   model ve eşleştirme gösterilir. Farklı veri sürümünün onayı kullanılamaz.
+
+ARŞİV / GÜNCEL VERİ KÖPRÜSÜ
+311.278 satırlık araştırma arşivi değiştirilmedi. İlgili ligler seçildi.
+Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie,
+Primeira Liga ve Championship için toplam 156 güncel takım kimliği bağlandı.
+6.743 eski maçta iki takım da güncel kimliklerle kanıtlı eşleşti.
+Diğer tarihsel takımlar ayrı arşiv ID'leriyle lig tabanını besler; güncel
+takım ID'si verilmez ve bu takımlar kalibrasyon hedefi olarak kullanılmaz.
+
+İsim normalizasyonu yalnız aday üretir. Her takıma en az iki farklı tarih
+ve farklı rakiple aynı lig/tarih/ev-deplasman/skor kanıtı gerekir. Çakışan
+adaylar reddedilir. Genç/rezerv takım ekleri silinmez. Örtüşen maçlar bir kez
+sayılır; skor uyuşmazlığı olursa ilgili satır kullanılmaz.
+Bundesliga çeviri/kısaltma ipuçları da aynı maç kanıtına tabidir.
+
+OpenFootball Championship dosyası ayrıca bağlandı. Bu kaynakta [0,0] biçimi
+durum belirsizliğinde bitmiş 0-0 kabul edilmez; yalnız açık score.ft kullanılır.
+OpenFootball geçmişinin güncel ID'lere bağlanması için aynı ligde benzersiz
+tam kulüp adı ve arşiv bitişinden önce en az 3 ortak maç/2 tarih uyumu,
+sıfır skor çelişkisi aranır. Geçmiş havuzuna 1.271 ek açık veri kaydı katıldı;
+OpenFootball ve Football-data.org kaynak etiketleri korunur. Bunların tamamı
+bu sezon değildir. Aynı maçlar arşiv/API/açık kaynak arasında çift sayılmaz.
+
+NEDEN CHAMPIONSHIP EKSİKTİ?
+Doğrudan Football-data.org FINISHED sorgusu 103 kayıt döndürdü: resultSet de
+103. Normal süre skorları eksik değildi. 15 Eylül öncesinde yalnız 4 kayıt
+örtüştüğünden ilk eşleştirme iki maç kanıtını sağlayamıyordu. Açık veri
+çapraz kontrolü bu kimlik sorununu giderdi; yayın koşulları gevşetilmedi.
+
+MODEL KARŞILAŞTIRMASI
+Dört aday: temel Poisson, 120 gün yarı ömürlü ağırlıklı Poisson, düşük skorlu
+sonuçlar için sabit düzeltmeli aday, Elo ve beraberlik modeli. Aday ve
+kalibrasyon sıcaklığı/karışımı yalnız önceki kalibrasyon bloğunda seçilir.
+Son testte en iyi görünen model sonradan seçilmez. Başlangıçta seçilmeyen
+adayın testte daha iyi çıkması, geriye dönük seçim gerekçesi yapılmaz.
+
+Kimlik kanıtı arşivin son günü olan 15 Eylül 2026'ya kadar dondurulur.
+Bağımsız testler 16 Eylül'den itibaren gerçek sonuçlardan oluşur. Her testte
+yalnız önceki günlerdeki en fazla 1.800 maç kullanılır. Aynı gün/future veri
+ve belirsiz kimlikler hedef olarak kullanılmaz. Kalibrasyona ayrılmış arşiv
+maçları bağımsız güncel test sayısını yapay olarak artırmaz.
+
+Değişmeyen yayın koşulları: 60 kalibrasyon, 100 bağımsız test, testte en az
+3 takvim ayı; tabana karşı pozitif yaklaşık %95 iyileşme alt sınırı;
+tabandan kötü olmayan Brier; en çok 0,10 kalibrasyon hatası.
+
+SON ÖLÇÜMLER (BU İNCELEMEDE)
+Lig                 Kalibrasyon  Test   Kalibre log-loss  Temel lig kaybı
+Premier League      471          95     1,033             1,067
+LaLiga              453          92     0,957             1,089
+Serie A             530          94     0,944             1,050
+Bundesliga          420          75     1,002             1,055
+Ligue 1             467          77     0,939             1,025
+Eredivisie          448          77     1,078             1,109
+Primeira Liga       502          58     0,918             1,070
+Championship        372          98     1,038             1,051
+
+Şu an onaylı model 0. LaLiga, Serie A, Ligue 1 ve Primeira Liga'da o andaki
+diğer koşullar geçti; tek engel 100 bağımsız test sayısı. Gelecek maçlar
+eklendiğinde kalite ölçümleri kötüleşebilir; 100'e ulaşmak tek başına onay
+garantisi değildir. Diğer liglerde belirsizlik/kalibrasyon ölçütleri de engel.
+Şampiyonlar Ligi için uygun arşiv-ID köprüsü ve yeterli başlangıç tarihi yok.
+
+KULLANILABİLİR ANALİZ
+Seçilmiş ve kalibrasyon uygulanmış aday yerel ekranda açıkça deneysel olarak
+gösterilir. Yayın izni ayrıca kapalı kalır. Genoa–Torino gerçek örneğinde
+1.800 lig maçı; Genoa için 140, Torino için 179 geçmiş maç doğrulandı.
+Son 10 maç, son 5/önceki 5 puan farkı ve saha ayrımı gerçek sonuçlardan gelir.
+Rakipler farklı olduğundan bu örüntüler pres/diziliş iddiası sayılmaz.
+Kadro/oyuncu/konum verisi olmadan taktik etki uydurulmaz.
+
+TELEGRAM TESTİ
+Gerçek otomatik gönderim uç noktası 25 güncel maçı kontrol etti; 25'i yayın
+koşulları yüzünden engellendi, 0 mesaj gönderildi. Gerekçeler sayısal dönüyor.
+Geçerli model varmış gibi sahte tahmin oluşturulmadı. Pozitif teslim, hedef
+ayrımı, tekrar önleme ve timeout güvenliği ayrı bellek içi testlerle sınandı.
+Mevcut iki kanal ve token korunuyor. Başlama saati değişen veya 15 dakikadan
+eski/geçersiz zamanlı fikstür ayrıca gönderilemez. Kalite koşulları geçilince
+aynı altyapı @erenim_macanaliz'e gerçek doğrulanmış analizi gönderebilir.
+
+CANLI GOL RADARI
+Panelde şut, isabetli şut, korner, xG, 90 saniyelik kaynak zamanı, 1/3/5/10
+dakika pencereleri ve doğrulanmış canlı model ayrı ayrı Mevcut/Eksik görünür.
+Football-data.org ücretsiz gecikmeli skoru bu alanları tamamlamaz.
+Soccer Data şartları aktif hesapla kendi uygulamasında veriyi göstermeye
+izin veriyor; ham veri dağıtımı/proxy/scraping yasak. Free 50/gün, canlı
+önbellek 5 dakika: 90 saniyelik tazelik kapısını karşılamaz. Hesap veya
+abonelik açılmadı; canlı Radar'a uygun veri olduğu varsayılmadı.
+https://soccer-data.co/terms
+https://soccer-data.co/pricing
+https://soccer-data.co/docs/concepts/rate-limits
+https://github.com/openfootball/football.json/blob/master/LICENSE.md
+
+WINDOWS BAŞLANGICI ÇÖZÜMÜ
+Eski gizli VBS başlangıç sarmalayıcısı yerine Windows Görev Zamanlayıcı'da
+ERENIM-Futbol-V2 görevi oluşturuldu. Doğrudan C:\Program Files\nodejs\node.exe
+ile yerel launch-local.mjs çalışır. Interactive oturum, Limited yetki;
+parola kaydedilmez. Eski, bu projeye ait başlangıç kısayolu kaldırıldı.
+Görev test edildi: LastTaskResult=0, State=Ready. Güvenlik politikaları
+değiştirilmedi. Gerçek Windows yeniden oturum açılışı ayrıca yaşanmadı;
+görevin aynı çalıştırma eylemi bu oturumda sınandı. İkinci başlatma ikinci
+worker oluşturmaz. Bilgisayar kapalı/uykudayken yerel çalışma durur.
+
+İNCELEME
+http://127.0.0.1:5174/futbol-v2/
+Yönetici Paneli > Sistem ne durumda? > Arşiv eşleştirme kanıtları.
+Model doğrulama laboratuvarı > lig ve alternatif model satırları.
+Gol Radarı > hangi alanların eksik olduğu listesi.
+Doğrulanmış analizlerin gönderimini kontrol et: gerçek kapılar korunur.
+
+Bu değişiklikler yalnız yerel V2 kaynakları ve yerel veritabanındadır.
+Hititbet, Global Greyhound, eski ERENİM AI ve yarış arşivleri değiştirilmedi.
+Ücretli servis, yeni dış proje veya canlı deployment yapılmadı.

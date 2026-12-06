@@ -1,0 +1,4 @@
+export function validationChecks(report){
+  const check=(criterion,value,required,passed)=>({criterion,value,required,passed});
+  return [check('Kalibrasyon örneği',report.calibrationCount,'≥ 60',report.calibrationCount>=60),check('Bağımsız test',report.testCount,'≥ 100',report.testCount>=100),check('Test ayları',report.testMonths??null,'≥ 3',!report.reasons.some(r=>r.includes('3 takvim'))),check('Log-loss iyileşmesi %95 alt sınırı',report.lower95,'> 0',report.lower95>0),check('Brier',report.calibrated.brier,`≤ ${report.baseline.brier??'ölçülemedi'}`,Number.isFinite(report.calibrated.brier)&&Number.isFinite(report.baseline.brier)&&report.calibrated.brier<=report.baseline.brier),check('Kalibrasyon hatası',report.calibrated.ece,'≤ 0.10',Number.isFinite(report.calibrated.ece)&&report.calibrated.ece<=.1)];
+}

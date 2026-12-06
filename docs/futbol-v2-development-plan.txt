@@ -1,0 +1,25 @@
+ERENİM AI FUTBOL V2 — UYGULAMA PLANI
+5 Aralık 2026
+
+1. Koruma: eski futbol kaynaklarını yerelde yedekle. Yeni giriş, sunucu,
+stil ve derleme çıktısını ayrı tut. Üretim API proxy'si ve Supabase istemcisi
+V2'ye taşınmaz. Sadece localhost ve V2'ye özel anahtarlarla çalışılır.
+2. Veri: sağlayıcı kimlikli, kaynak/zaman damgalı fixture sözleşmesi. Varsayılan
+yerel araştırma arşivi; API-Football için isteğe bağlı GET adaptörü, kota ve
+önbellek. Sahadan/Sofascore erişimi lisanslı üretim veri hattı varsayılmaz.
+3. Açık veri eksikleri: 16 Eylül sonrası sonuçlar, kadro/taktik/oyuncu/xG ve
+zaman damgalı canlı istatistikler. Geçmiş tamamlama yalnızca sınırlı, yeniden
+başlatılabilir GET işleriyle; maç sonu sonuç statüsü ve sağlayıcı ID korunur.
+4. Motor: önceki tarihli skor geçmişi, son 5/10/20, ev/deplasman, H2H,
+gol oranları, bağımsız Poisson, açıklanabilir taktik kanıtları. Tarihsel
+araştırma sonucu ile yayımlanabilir güncel tahmin ayrı değerlendirilir.
+5. Radar: 1/3/5/10 dakika pencereleri, veri gecikmesi ve doğrulama kapıları.
+Eğitilmiş/kalibre edilmiş canlı model ve uygun zaman damgası yoksa susar.
+6. Ürün: ayrı futbol-v2 arayüzü, fikstür/analiz/radar/lig/başarı/bildirim/admin.
+Gerçek kayıt yoksa boş durum; sahte skor, grafik ve performans kullanılmaz.
+7. Yerel altyapı: salt eklemeli tahmin/sonuç olayları, deduplikasyon, bildirim
+okunma durumu, iki Telegram kanalına ayrı simülasyon outbox'ı; ağ gönderimi yok.
+8. İşletim: yerel worker döngüsü, kotayla sınırlı veri toplama ve sonuç işleme.
+Bilgisayar kapalıyken hizmet için ayrıca onaylı barındırılan worker gerekir.
+9. Kontrol: veri/motor/izolasyon/API/arayüz testleri, iki derleme ve mevcut
+yarış testlerinin başlangıç hatalarıyla karşılaştırılması. Deployment yok.

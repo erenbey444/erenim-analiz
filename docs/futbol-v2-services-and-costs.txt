@@ -1,0 +1,124 @@
+ERENİM AI FUTBOL V2 — VERİ BAĞLANTILARI, EKSİKLER VE MALİYET
+İnceleme: 5–6 Aralık 2026. Fiyatlar sağlayıcı listeleridir; satın alma yapılmadı.
+
+1. MEVCUT BAĞLANTILAR VE V2 KARARI
+Eski api/current.js Sahadan/Mackolik futbol bültenini okuyor. Hata durumunda
+örnek maç döndürüyor. Yeni adaptör ayrı yazıldı; hata halinde örnek maç yok.
+Tarayıcı doğrulamasında 6 Aralık için 408 gerçek kaynak kaydı alındı.
+Bu, bağımsız doğrulanmış ticari veri kapsamı veya yeniden yayın izni değildir.
+Sahadan önizlemesinde kesin kickoff ve kaynak güncelleme zamanı doğrulanmıyor.
+V2 bu kaynaktan otomatik tahmin yayınlamaz ve worker bu kaynağı kullanmaz.
+
+Eski api/team-style.js önce Sofascore, ardından API-Football kullanıyor.
+Sofascore'un web uç noktalarına erişmek resmî API aboneliği anlamına gelmiyor.
+Resmî koşullar sayfasının alınan metninde ayrıntılı lisans maddeleri görünmedi;
+Mackolik koşul sayfasına erişim de doğrulanamadı. Bu nedenle toplu scraping,
+ticari yeniden yayın ve sürekli veri toplama hakkı var kabul edilmedi.
+Kaynak: https://www.sofascore.com/terms-and-conditions
+
+API-Football için yeni, sadece GET yapan adaptör var. Üretimdeki anahtar
+kopyalanmadı. FOOTBALL_V2_API_FOOTBALL_KEY henüz tanımlı değil. Mevcut üretim
+aboneliğinin planı, kotası ve 2026 sezon erişimi bu anahtarsız doğrulanamaz.
+Yerel kota varsayılanı 80 istek/gün, yenileme en az 60 saniye. Aynı istekler
+önbellek ve eşzamanlı istek paylaşımıyla azaltılır. Hatalı/çok sayfalı yanıt
+eksik veri olarak kaydedilmez. Gerçek provider anahtarı olmadan bu adaptörün
+canlı hesap yetkileriyle uçtan uca çalıştığı iddia edilmez.
+
+2. GEREKSİNİM / KAPSAM HARİTASI
+Günlük/haftalık fikstür ve geçmiş sonuç: API-Football fixtures. ID, kickoff,
+takım ve lig ID'si korunur. V2 aktarımında yalnız FT ve tam skorlar geçmişe
+girer; AET/PEN statüsü normal süre belirsizliğine karşı otomatik eğitime girmez.
+Canlı skor/olay: fixtures, fixtures/events. Kaynak olay zamanı ve gerçek veri
+gecikmesi ayrıca ölçülmeli; kickoff, güncelleme zamanı yerine kullanılamaz.
+Kadro/diziliş/teknik direktör: fixtures/lineups; doğru kayıtta oluştuğunda
+kanıtlı diziliş ve teknik direktör adı gösterilir. Oyun tarzı tahmin edilmez.
+Şut/isabetli şut/korner/topa sahip olma/pas/kart: fixtures/statistics ve events.
+Dokümantasyonda istatistik için yaklaşık dakikalık güncelleme belirtiliyor;
+olaylar için daha sık güncelleme var, fakat bunlar gecikme SLA'sı değildir.
+Sakatlık: injuries adaptörü var. Sakatlık listesi bütün cezalı oyuncuları
+kapsıyor kabul edilmez; oyuncu bazlı ek kapsam gerekir.
+Oyuncu istatistikleri, lig sıralaması, koç geçmişi: sağlayıcı ürününde var;
+V2'de tüm bu ekranlar ve bağımsız veri akışları henüz tamamlanmadı.
+xG/xGA, tehlikeli atak, baskı, ceza sahasına giriş, mesafe: standart her ligde
+var kabul edilmiyor. Mesafe ve gerçek taktik değişim için farklı/lisanslı
+veri gerekebilir. Gol ortalamasına xG etiketi verilmez.
+Kaynak: https://www.api-football.com/documentation_v3
+Sağlayıcının lig/sezon coverage yanıtı ve gerçek örnekler, anahtar geldikten
+sonra seçilen her lig için doğrulanmalı. Boş veriler uydurulmayacak.
+
+3. 15 EYLÜL SONRASINDAKİ BOŞLUĞU TAMAMLAMA
+İlk eksik gün 16 Eylül 2026. 6 Aralık itibarıyla tamamlanmış son gün
+5 Aralık; toplam 81 gün. API-Football plan/sezon kapsamı uygunsa:
+- Seçilen ligler için tarih bazlı fixtures GET çağrıları.
+- İş başına 1–5 lig ve en fazla 7 gün; 81 gün için 12 zaman parçası.
+- Örnek 5 lig: en az 81 x 5 = 405 fikstür çağrısı. Oyuncu, olay, xG ve
+  maç istatistiği sorguları bu tahmine dahil değil.
+- Her başarılı gün/lig parçası ve kısmi hata yerel job günlüğüne yazılır.
+- Tekrar çalıştırmada provider fixture ID üzerinden son durum birleştirilir.
+- Sonuçlar yerel veritabanına alınır; Supabase üretimine aktarılmaz.
+- Eski takım metinleri yeni sağlayıcı ID'lerine otomatik bulanık eşlenmez.
+  Böylece kısa/aynı isimli ekiplerin geçmişleri yanlış birleştirilmez.
+Yönetici panelindeki kota-plan ve yerel aktarım uçları uygulanmış durumda.
+Anahtar olmadığı için 81 günlük gerçek sağlayıcı aktarımı yapılmadı.
+Ham takvim verisi, tarihsel dakika dakika canlı istatistik yerine geçmez.
+Gol Radarı'nın eğitimi için geçmiş canlı snapshot/olay lisansı veya bundan
+sonra gerçek zamanlı, kaynak zamanlı veri toplamaya başlamak gerekir.
+
+4. SAĞLAYICI VE SERVİS MALİYETLERİ
+API-Football liste fiyatları: Free 0 USD (100 istek/gün, sınırlı sezon),
+Pro 19 USD/ay (7.500/gün), Ultra 29 USD/ay (75.000/gün), Mega 39 USD/ay
+(150.000/gün). Plan yetkisi ve ticari kullanım ayrı kontrol edilmeli.
+Kaynak: https://www.api-football.com/pricing
+Koşullar, güncelleme sıklıklarının garanti olmadığını ve plan/kota ayrımlarını
+açıklıyor: https://www.api-football.com/terms
+
+Alternatif Sportmonks: aylık Starter 29 EUR/5 lig, Growth 99 EUR/30 lig,
+Pro 249 EUR/120 lig. xG ve Pressure Index ayrıca ücretli paket olarak
+listeleniyor; yaklaşık 29 EUR/ay başlangıç. Eski tarihsel veri için ayrıca
+paket gerekebilir. Kapsam ve toplam fiyat seçilen liglere göre teyit edilmeli.
+Kaynak: https://www.sportmonks.com/football-api/plans-pricing/
+
+İstek bütçesi örneği (planlama varsayımı, gerçek tüketim ölçümü değil):
+10 eşzamanlı maç x 90 dakika x (1 istatistik + 1 olay sorgusu) = 1.800
+çağrı; ortak skor sorguları ve maç öncesi işler eklenir. 60 eşzamanlı maçta
+aynı varsayım 10.800 çağrı yapar; 7.500/günlük Pro yetmeyebilir. Tarayıcı
+başına istek yerine merkezi worker ve önbellek gerekir. Mevcut V2 worker
+bir döngüde en çok 5 canlı maçın istatistiğini toplar; bu sınır açıkça artırılır.
+
+Vercel Pro liste başlangıcı 20 USD/ay ve kullanıma bağlı ek ücretler.
+Hobby cron günde bir; Pro cron en sık dakikalık. Alt dakikalık, sürekli canlı
+işleme için yalnız cron yeterli kabul edilmedi.
+Kaynaklar: https://vercel.com/pricing
+https://vercel.com/docs/cron-jobs/usage-and-pricing
+Supabase Pro 25 USD/ay başlangıç; mevcut plan ve kullanım bu çalışma için
+değiştirilmedi. Kaynak: https://supabase.com/pricing
+Kalıcı worker için Render benzeri barındırılan compute: 7 USD/ay başlangıç
+örneği; kalıcı disk ve daha büyük bellek ek ücret. Bu bir kapasite garantisi
+değil. Kaynak: https://render.com/hosting/docker
+
+İstatistiksel motor ve kanıta bağlı metinler şu anda yerelde çalışır;
+OpenAI veya başka ücretli dil modeli zorunlu değil. Harici LLM çağrısı yok.
+İsteğe bağlı açıklama katmanı eklenirse sadece hesaplanmış kanıtlar anlatılır.
+Örnek OpenAI GPT-6.2 Sol standard liste: 1M giriş 2 USD, 1M çıkış 10 USD.
+1.000 rapor x (2.000 giriş + 700 çıkış token) varsayımı yaklaşık 11 USD.
+Araç, arama, uzun bağlam, vergi ve diğer ücretler dahil değil.
+Kaynak: https://developers.openai.com/api/docs/pricing
+Model seçimi/bağlantısı yapılmadı; bu kullanım ve fiyat örneğidir.
+
+Örnek yeni üretim bütçesi: API 19–29 + Vercel 20 + Supabase 25 + worker
+7–25 = yaklaşık 71–99 USD/ay; isteğe bağlı bu LLM örneğiyle 82–110 USD/ay.
+Bu, sıfırdan tam yığının planlama hesabıdır; mevcut abonelikler varsa bunların
+üzerine tamamı tekrar eklenmez. Vergi, disk, trafik ve kapsam paketleri hariç.
+Yerelde yapılan geliştirme için yeni servis satın alınmadı ve yeni ücretli
+API/LLM/Telegram kullanımı başlatılmadı.
+
+5. EKSİK BAĞLANTILAR VE YAYIN ŞARTLARI
+- V2'ye özel API anahtarı; lig ve sezon erişimi/coverage/yeniden yayın izni.
+- Eski ve yeni takım/lig kimliklerinin doğrulanmış eşleme çalışması.
+- İki Telegram kanal ID'si, bot token ve botun her kanalda yayın yetkisi.
+- Zaman damgalı canlı veri ve gerçek gecikme gözlemleri.
+- Model karşılaştırması, kalibrasyon ve ayrılmış güncel test verisi.
+- Kamuya açık hizmet için kimlik doğrulama/roller ve kalıcı sunucu deposu.
+- Kullanıcı onayıyla worker barındırma ve gerçek gönderim adaptörü.
+Bu koşullar eksikken platform veri olmayan alanlarda sayı veya başarı
+uydurmaz; model ve bildirim yayın kapıları kapalı kalır.

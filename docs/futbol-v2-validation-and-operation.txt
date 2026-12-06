@@ -1,0 +1,111 @@
+FUTBOL V2 — DOĞRULAMA VE YEREL İŞLETİM
+6 Aralık 2026
+
+İNCELEME
+http://127.0.0.1:5174/futbol-v2/
+Yönetici Paneli > Model doğrulama laboratuvarı: lig satırını aç.
+Yönetici Paneli > Otomatik analiz raporları: günlük/haftalık/saat aralığı.
+Günün Maçları > Fikstürü getir > maça tıkla: takım karşılaştırması.
+Bildirim Merkezi: kalıcı okunmuş/okunmamış durum ve isteğe bağlı ses.
+Kurulum anahtarlarını tekrar girmen gerekmiyor.
+
+GERÇEK VERİ VE SONUÇ
+Football-data.org kaynağında 1.175 benzersiz yerel maç kaydı; 1.072'sinde
+tamamlanmış normal süre skoru var. Bu sayı 6 Aralık inceleme anına aittir.
+9 güncel organizasyon ve eski arşivden 3 lig için doğrulama raporu üretildi.
+Otomatik yayın koşullarını geçen güncel model: 0. Bu sonuç gizlenmedi;
+doğrulanmamış olasılıklar başarılı tahmin olarak Telegram'a gönderilmedi.
+
+Örnek: Primera Division için 146 geçmiş maçtan 46 yürüyen test örneği;
+20 kalibrasyon, daha sonraki 26 bağımsız test. Ham log-loss 0,968,
+kalibre log-loss 0,965, lig tabanı 1,094. Kalibrasyon hatası yaklaşık 0,099.
+Örnek sayısı ve dönem uzunluğu yayın için yetersiz; iyileşme güçlü kanıt
+sayılmadı. Bu verilerden başarı yüzdesi reklamı yapılmaz.
+Arşivde Almanya Bölgesel Lig için 179 test örneğinde kalibre log-loss
+1,066, taban 1,091; belirsizlik alt sınırı yayın koşulunu geçmedi.
+Arşiv doğrulaması güncel sağlayıcı kimlikleri için yayın onayı oluşturmaz.
+
+YÖNTEM
+Her lig/kaynak ayrı. Tekrarlanan aynı tarih/takım çiftleri bir kez sayılır;
+çelişen skorlar dışarıda tutulur. Bugün/future tarihler kullanılmaz.
+En fazla son 1.800 maçtan son 400 aday için yalnız önceki günlerdeki maçlarla
+yürüyen Poisson hesabı yapılır. Aynı günün başka sonucu öğrenme girdisi olmaz.
+Elde edilen örnekler tarih bloklarıyla yaklaşık yarıya ayrılır; aynı gün
+kalibrasyon ve test arasında bölünmez. Sıcaklık ve lig tabanına karışım
+yalnız ilk blokta seçilir. Daha sonraki test bloğunda log-loss, çok sınıflı
+Brier, doğruluk ve 10 kutulu en yüksek olasılık kalibrasyon hatası ölçülür.
+Yayın politikası: en az 60 kalibrasyon ve 100 test örneği, testte 3 takvim
+ayı, tabana karşı pozitif yaklaşık %95 iyileşme alt sınırı, tabandan kötü
+olmayan Brier ve en çok 0,10 kalibrasyon hatası. Bunlar işletim eşikleridir;
+istatistiksel bağımsızlık, nedensellik ve gelecekte kazanç garantisi değildir.
+Artifact model sürümü, sağlayıcı/lig, veri SHA-256, tarihler ve parametrelerle
+kaydedilir. Başka ligde kullanılamaz; 30 gün sonra yayın için geçersizdir.
+Yalnız 1X2 kalibre edilir; üst/alt, KG, skor sıralaması araştırma olarak kalır.
+
+OTOMATİK İŞLER
+Fikstür ve sezon sonuçları ücretsiz kota altında merkezi worker ile alınır.
+Farklı liglerin geçmiş işleri sırayla döner; ilk 3 ligde takılı kalmaz.
+Yeni geçmiş geldiğinde güncel modeller yeniden doğrulanır. Sağlayıcının
+X-RequestsAvailable / X-RequestCounter-Reset başlıkları da beklemeye alınır.
+Günlük, haftalık ve gelecekteki saat aralıkları için yerel raporlar hazır.
+Gece yarısını aşan pencereler iki günün doğru zaman sınırlarıyla filtrelenir.
+Rapor güncellemeleri kayıtta korunur; arayüz her tarih/aralık için son sürümü
+gösterir. Bildirimler anahtar bazında yinelenmez, okuma durumu SQLite'ta kalır.
+
+TELEGRAM
+Maç öncesi hedef: @erenim_macanaliz.
+Canlı hedef: @erenim_golradar; gerçek test gönderim altyapısı ve yetkiler
+önceden doğrulandı. Ancak mevcut canlı kaynak/model yokken otomatik canlı
+tahmin kuyruğu oluşturulmuyor. Veri yokken sahte canlı analiz gönderilmez.
+Doğrulanmış maç öncesi analiz önce değişmez tahmin defterine kaydedilir.
+Göndermeden hemen önce maç durumu, gelecek kickoff ve doğrulama artifact'i
+yeniden kontrol edilir. Yalnız kayıtlı geçerli 1X2 analizi prematch hedefine
+gönderilir. İki kanalın farklı olması, bot kimliği ve gönderim yetkileri
+kontrol edilir. Kuyruk/deneme/teslim kayıtları yereldir. Ağ çağrısından önce
+deneme rezervasyonu kalıcı yazılır. Belirsiz timeout otomatik tekrarlanmaz;
+bu politika mükerrer mesajı önler, fakat kesin teslim garantisi vermez.
+Test mesajları başarı istatistiğine dahil değildir. Bugün yeni gerçek
+otomatik tahmin gönderilmedi; yayın eşiğini geçen model olmadığı için.
+
+CANLI KAYNAK DEĞERLENDİRMESİ
+Football-data.org ücretsiz sonuçları gecikmeli; canlı basınç/xG modeli için
+yeterli anlık seri doğrulanmadı. TheSportsDB ticari uygulama kullanımını
+ücretli planla sınırlar; ücretsiz ana canlı kaynak olarak seçilmedi.
+Soccer Data ücretsiz 50/gün ve 10/dk, canlı veride 5 dakika önbellek bildiriyor;
+bu tek başına mevcut 90 saniyelik Radar tazelik kuralını karşılamaz. Lisans,
+lig kapsamı ve kaynak olay zamanı da ayrıca doğrulanmalı; hesap açılmadı.
+Hudl/StatsBomb açık tarihsel olay verisi sürekli canlı besleme sayılmadı.
+Kaynaklar:
+https://www.football-data.org/pricing
+https://www.football-data.org/docs/v2/index.html
+https://api.thesportsdb.com/docs_terms_of_use.php
+https://soccer-data.co/pricing
+https://www.hudl.com/products/data/live-data
+
+YEREL OTOMATİK BAŞLATMA
+Windows kullanıcı Startup klasörüne yalnız ERENIM Futbol V2.lnk eklendi.
+Windows oturumu açılınca V2 supervisor, localhost sunucu ve worker başlar.
+Yönetici yetkisi gerekmez; uyku/kapalı bilgisayarda işlemez. Tek süreç kilidi
+var; ikinci başlatma ikinci worker açmaz. Mevcut yarış uygulamalarını kapatmaz.
+Günlük: .local/futbol-v2/startup.log
+Durum: .local/futbol-v2/startup-status.json
+Manuel başlatma: node scripts/futbol-v2/launch-local.mjs
+Otomatik başlangıç kaldırma:
+powershell -NoProfile -File .\scripts\futbol-v2\install-startup.ps1 -Remove
+Başlatıcının normal Node çalıştırması, sunucuyu kapalı durumdan açması ve
+ikinci çağrıda tek worker kalması test edildi. Gizli Windows betiğini araçla
+doğrudan başlatma denemesi otomatik güvenlik denetimince 'blocked by policy'
+ile reddedildi. Dolayısıyla kısayolun gerçek oturum açılışında çalışması bu
+oturumda uçtan uca doğrulanmış sayılmaz. Güvenlik denetimi aşılmadı.
+
+TESTLER VE SINIRLAR
+39 V2 regresyon testi; kalibrasyon/holdout ayrımı, gelecek veri sızıntısı,
+çelişen skorlar, Telegram hedef ayrımı, tek gönderim ve timeoutta tekrar
+etmeme dahil. TypeScript ve V2 build kontrolü yapıldı. Yönetici panelinde
+gerçek lig ölçümleri ve saat raporları tarayıcıdan görüntülendi.
+Model sınırlamaları: tek sezon verisi henüz yeterli bağımsız test üretmiyor;
+kadro/oyuncu/şut/konum verisi olmadan taktik oyun anlayışı çıkarılmıyor.
+Takım karşılaştırması gerçek son 10 maç puanları, gol/yenen gol, gol yememe
+sayısı ve iç/dış saha örneklerini açıklar. Bunlar pres/diziliş iddiası değildir.
+Hititbet/Global Greyhound/eski ERENİM AI/yarış arşivleri değiştirilmedi.
+Üretim veritabanı, ücretli abonelik veya canlı deployment işlemi yok.

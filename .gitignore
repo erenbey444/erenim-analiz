@@ -1,4 +1,6 @@
 node_modules/
+dist-futbol-v2/
+.local/
 dist/
 public/resources/
 .vercel/

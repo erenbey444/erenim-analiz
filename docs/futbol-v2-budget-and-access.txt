@@ -1,0 +1,112 @@
+ERENİM AI V2 — ÜCRETSİZ İLERLEME VE ERİŞİM KARARI
+6 Aralık 2026
+
+1. BÜTÇE KARARI
+Kullanıcı 15 Aralık öncesinde yeni ödeme yapamayacağını bildirdi. Yeni ücretli
+API, dil modeli, sunucu veya deneme aboneliği başlatılmayacak. 15 Aralık tarihi
+otomatik satın alma yetkisi değildir. Mevcut ücretsiz yerel geliştirme sürer.
+
+2. MEVCUT API-FOOTBALL HESABI
+Vercel üretim ortamında API_FOOTBALL_KEY mevcut; sensitive/secret olarak
+saklanıyor. Bağlantı yalnız metadata döndürüyor, anahtar değerini vermiyor.
+Yerelde V2 anahtarı bulunmuyor. Mevcut paketin Free/Pro olduğu, kotası veya
+2026 sezon kapsamı doğrulanmış değildir. Üretim ayarı değiştirilmedi.
+Yeni salt okunur kontrol aracı:
+node --env-file-if-exists=.env.local scripts/futbol-v2/check-account.mjs
+Anahtar varsa yalnız /status okur; kimlik, e-posta ve anahtar yazdırmaz.
+Status resmi olarak günlük kotadan sayılmaz; yerel sıfır bütçede de çalışır.
+Anahtar yoksa sorgu yapmaz. Kullanıcının şu anda dosya düzenlemesi gerekmiyor.
+
+3. VERİ VE GECİKME
+Ürün düzeyinde fixtures, events, lineups, statistics, injuries bulunuyor.
+Hesabımızın fiili erişimi ve lig/sezon coverage yanıtı ayrıca doğrulanmalıdır.
+Belgelenen skor/olay yenilemesi yaklaşık 15 saniye, istatistik yaklaşık
+1 dakika; bu değerler stadyumdan kullanıcıya gecikme garantisi değildir.
+xG bazı liglerde expected_goals alanında mevcut olabilir; boş alan sıfır
+sayılmaz. API-Football için standart geçmiş dakika dakika istatistik veya
+Pressure Index erişimi doğrulanmadı. Dakikalı gol/kart olayları farklıdır.
+Kaynaklar: https://www.api-football.com/documentation-v3
+https://www.api-football.com/terms
+
+4. 15 ARALIK SONRASI SEÇENEKLER — SATIN ALINMADI
+API-Football: Free 100/gün; Pro 19 USD/ay 7.500/gün; Ultra 29 USD/ay
+75.000/gün; Mega 39 USD/ay 150.000/gün. Önce mevcut hesap doğrulanacak.
+Kaynak: https://www.api-football.com/pricing
+Sportmonks: Starter 29 EUR/ay 5 lig; Growth 99 EUR/30 lig;
+Pro 249 EUR/120 lig. xG/Pressure paketi yaklaşık 29 EUR/ay ek başlangıç;
+Starter ile yaklaşık 58 EUR/ay, lig kapsamı ve fatura teklifi doğrulanmalı.
+Pressure dakika/takım serisi sağlar; xG ile aynı kavram değildir.
+Livescores/latest son 10 saniyede değişen kayıt filtresidir; gecikme SLA'sı
+sayılmaz. Lig/sezon ve eski sezon lisansı ayrıca kontrol edilir.
+https://www.sportmonks.com/football-api/plans-pricing/
+https://www.sportmonks.com/football-api/football-pressure-index/
+https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/trends
+Sportradar Soccer Extended: canlı olay zaman çizelgesi ve 10 saniyelik
+delta servisi; fiyat ve seçilen liglerin ayrıntı düzeyi için özel teklif.
+https://developer.sportradar.com/soccer/reference/soccer-extended-overview
+https://developer.sportradar.com/soccer/reference/soccer-extended-live-timelines-delta
+Opta Vision: oyuncu konumları ve ayrıntılı taktik için üst düzey seçenek;
+özel fiyat. Sağlayıcının tahmin ettiği görünmeyen oyuncu konumları, gözlenen
+koordinatlardan ayrı işaretlenmelidir. Bütçe için ilk tercih değildir.
+https://www.statsperform.com/products/opta-vision/
+https://www.statsperform.com/faqs/stats-perform-faqs-pricing-licensing/
+football-data.org: canlı temel sonuçlar 12 EUR/ay; gelişmiş baskı ve takip
+verisi yerine ucuz temel fikstür/sonuç alternatifi.
+https://www.football-data.org/pricing
+
+5. ANALİZ VE YAPAY ZEKÂ
+Şimdi: yerel Poisson ve gerçek form/sonuç istatistikleri; harici model ücreti
+yok. Kalibre edilmiş zaman bölmeli doğrulama olmadan yayın yok.
+Sonra: yeterli gerçek veriyle Dixon-Coles/Elo, gradient boosting ve canlı
+gol için lojistik/survival modelleri karşılaştırılabilir. İsimlerden taktik
+üretilmez; gerçek diziliş/olay/konum verisi gerekir.
+GPT-6.2 Sol kanıtlı istatistiklerden açıklama üretmek; Astra daha karmaşık
+kanıt denetimi için adaydır. Şimdilik entegrasyon/ücretli çağrı yok. LLM
+olayları tamamlayamaz ve kalibre edilmiş olasılık modelinin yerine geçmez.
+Fiyatlar token ve kullanım miktarına göre ayrıca onaya sunulacak.
+https://openai.com/index/introducing-gpt-6-2-astra-sol/
+https://developers.openai.com/api/docs/pricing
+
+6. GEÇMİŞ EKSİKLER
+16 Eylül–5 Aralık 2026: 81 tamamlanmış gün. Önce lig/sezon erişimi kontrolü,
+sonra 7 günlük ve en fazla 5 liglik yerel işler. Beş lig için taban 405
+fikstür sorgusu; olay/istatistik sorguları buna dahil değildir. Sonuçlar
+sağlayıcı ID'siyle birleştirilir; belirsiz takım adı otomatik eşlenmez.
+Eski canlı baskı serisi maç sonu toplamından geri üretilemez. Lisanslı
+geçmiş seri satın alınması veya bundan sonra gerçek snapshot toplanması
+gerekir. Mevcut anahtar olmadan gerçek aktarım başlatılmadı.
+
+7. TELEGRAM — KULLANICININ YAPACAĞI İŞLEMLER
+1) Telegram'da Yeni Kanal menüsünden ERENİM AI Maç Öncesi kanalını oluştur.
+2) Aynı şekilde ERENİM AI Canlı Gol Radarı kanalını oluştur.
+3) İlk aşamada herkese açık kanal seçersen iki ayrı @kullanıcıadı belirle;
+   özel kanal da mümkün, fakat sayısal kanal kimlikleri ayrıca gerekir.
+4) Doğrulanmış @BotFather hesabında /newbot gönder; bot adı ve bot
+   kullanıcıadı belirle. Bot oluşturmak ücretli veri aboneliği gerektirmez.
+5) Botu iki kanala da yönetici ekle; Mesaj Gönderme izni ver.
+6) Tokenı sohbete veya GitHub'a yazma. Güvenli yerel tanımlama daha sonra
+   birlikte yapılacak; iki kanal kimliği ayrı tutulacak.
+7) İlk gerçek gönderimden önce bot/kanal yetkileri ve ayrı yönlendirme
+   kontrol edilecek. Şu an V2 yalnız yerel kuyruk simülasyonu yapıyor.
+Bu işlem kanallara tahmin göndermeye başlamaz; veri doğrulaması gerekir.
+https://core.telegram.org/bots/tutorial
+https://core.telegram.org/bots/api
+
+8. BİLGİSAYAR KAPALIYKEN ÇALIŞMA
+Yerel worker bilgisayar kapalıyken çalışmaz. Sürekli çalışan Node worker,
+kalıcı depolama, merkezi kota/önbellek ve güvenli sunucu sırları gerekir.
+Render için 2 GB / 1 CPU örnek compute 25 USD/ay; kalıcı disk ayrıca.
+1 GB disk 0,25 USD/ay varsayımıyla yaklaşık 25,25 USD/ay altyapı bütçesi;
+API-Football Pro eklenirse yaklaşık 44,25 USD/ay. Vergi, yedek, trafik ve
+mevcut Vercel/Supabase faturaları hariç; kapasite ölçümü ve teklif gerekir.
+Mevcut loopback geliştirme sunucusu doğrudan internete açılmayacak; üretim
+kimlik doğrulaması ve dağıtım hazırlığı ayrıca gerekli. Sunucu kurulmadı.
+Ücretsiz uyuyan web sunucusu kesintisiz canlı radar garantisi vermez.
+https://render.com/docs/compute-plans
+https://render.com/pricing
+
+9. BU ADIMDA TAMAMLANAN GELİŞTİRME
+Salt okunur, gizli bilgi filtreli abonelik kontrol aracı ve iki regresyon
+testi eklendi. Status yerel veri kotasından ayrıldı; diğer uçlarda kota
+koruması sürüyor. 23 V2 testi ve V2 derlemesi başarılı.
+Üretim veritabanına, yarış dosyalarına veya canlı yayına müdahale edilmedi.

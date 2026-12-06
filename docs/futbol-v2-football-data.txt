@@ -1,0 +1,84 @@
+FOOTBALL-DATA.ORG ENTEGRASYONU — 6 ARALIK 2026
+
+Yerel uygulama: http://127.0.0.1:5174/futbol-v2/
+Yönetici Paneli > Güvenli bağlantı merkezi.
+
+KULLANICININ YAPMASI GEREKEN TEK DIŞ HESAP İŞLEMİ
+https://www.football-data.org/client/register adresinde ücretsiz hesap aç.
+E-posta doğrulamasını tamamla ve hesabına verilen API anahtarını al.
+Kart/ücretli paket gerekmez; ücretli paket seçme. Anahtarı sohbete gönderme.
+Yerel uygulamada Bağlantı = Football-data.org seç, Yeni gizli anahtar
+alanına yapıştır > Yalnız seçili bağlantıyı kaydet. Yeniden yükleme olursa
+sayfayı yenile. Ardından Football-data erişimini doğrula düğmesini kullan.
+PowerShell alternatifi:
+powershell -NoProfile -File .\scripts\futbol-v2\setup-secrets.ps1 -Mode FootballData
+
+VERİ KULLANIMI
+Başarılı doğrulamadan sonra mevcut anahtarla erişilen ücretsiz organizasyon
+listesi gösterilir. PL/BL1/PD/SA/FL1 vb. seçip mevcut sezon sonuçlarını al.
+Günün/haftanın maçlarını yükle; maça tıklayıp analizi aç. Geçmişin çok eski,
+takım örneğinin az veya sonuçların eksik olması halinde olasılık yoktur.
+Ücretsiz sonuçlar gecikmelidir; skor/fixture zamanı şut bazlı canlı veri
+anlamına gelmez. Uzatma/penaltı toplamları normal süre eğitimi yapılmaz.
+Kod /matches ile tarih aralığı; /competitions/{code}/matches ile geçmiş;
+/competitions ile hesap erişim kontrolü yapar. Sayısal takım/lig kimliği
+sağlayıcı adıyla birlikte kullanılır. İstanbul/UTC tarih sınırı filtrelenir.
+
+OPENFOOTBALL VE ARŞİV
+Mevcut OpenFootball ve 311.278 satırlık araştırma arşivi korunur. Yeni
+Football-data kimlikli veri ayrı öğrenme geçmişi oluşturur. Üç kaynak aynı
+uygulamadadır; doğrulanmamış takım aliasları veya farklı sağlayıcı ID'leri
+otomatik birleştirilmez. Güncel anahtar yokken OpenFootball görünümü çalışır.
+Eski arşiv bozulsa/erişilemese bile yeni kimlikli analiz bundan bağımsızdır.
+Sistem gelecekteki sonuçları, aynı günün maçlarını veya eksik skorları eğitim
+girdisi olarak kullanmaz. Model kalibrasyonu henüz doğrulanmadığından yeterli
+gerçek veride hesaplanan olasılıklar araştırma olarak etiketlidir; yayımlanan
+başarı iddiası ve otomatik Telegram tahmini yoktur.
+
+GÜVENLİK VE KOTA
+Yalnız sabit https://api.football-data.org/v4 adresi ve GET uçları izinli.
+Ücretsiz 10/dk sınırına karşı yerel 8/dk sınırı; eşzamanlı aynı sorguyu
+paylaşma ve 5 dakikalık önbellek var. 401/403 sonrası 1 saat, 429 sonrası
+1 dakika bekleme; otomatik tekrar döngüsü yok. Günlük/haftalık worker
+önbelleği kullanır. Çok sekme için merkezi yerel servis kullanılır.
+API-Football yerel V2'de zorunlu duraklatıldı; yeni deneme yapılmadı.
+Vercel'deki eski futbol yolu engellemesi önceki bağlantı yetkisi nedeniyle
+halen dışarıdan doğrulanamadı. Bu çalışmada deployment yapılmadı.
+
+GİZLİ GİRİŞ
+Üç ayrı sağlayıcı seçeneği, password alanı, gönderdikten sonra alan temizleme;
+kayıtlı değerleri HTTP/ekran yanıtına koymama; aynı klasörde atomik dosya
+değişimi ve eşzamanlı kayıt kuyruğu var. Yalnız localhost, oturum tokenı,
+aynı origin ve boyut sınırıyla çalışan uç nokta kullanılır. JSON ayrıştırma
+hatalarında girilen gövde hata mesajına alınmaz. .env.local Git dışında.
+Windows gizli giriş: kenar Unicode boşluk temizliği, sıkı regex, ayrı
+anahtar kaydı; Windows PowerShell 5.1 ve PowerShell 7 testleri geçti.
+
+TELEGRAM
+ErenimAI_Futbol_bot, @erenim_macanaliz ve @erenim_golradar kayıtları korundu.
+Bu çalışma sırasında getMe/getChat/getChatMember ile iki kanalda yönetici
+ve gönderim yetkisi yeniden doğrulandı. Tekrar test mesajı gönderilmedi;
+önceki iki gerçek test başarılıydı. UI gerçek test gönderimi ile otomatik
+tahmin kuyruğu simülasyonunu ayrı açıklar. Yanlış bot ve aynı kanal kontrolü var.
+
+CANLI RADAR ARAŞTIRMASI
+football-data ücretsiz paket gecikmeli sonuç verir; ücretsiz canlı xG/baskı
+verisi doğrulanmadı. TheSportsDB ücretsiz kullanım geliştirme/test ile sınırlı,
+ticari kullanım ve canlı skorlar ücretli: ana canlı kaynak olarak seçilmedi.
+StatsBomb/Hudl Open Data bazı tarihsel olay veri kümelerini sunar; güncel
+canlı tüm lig akışı değildir. Böyle bir arşiv canlı besleme diye bağlanmadı.
+Bu araştırmada 0 TL ile ticari kullanıma izinli, yeterli güncellikte şut/xG/
+baskı akışı doğrulanamadı. Radar eksik maçlarda olasılık üretmiyor.
+
+KAYNAKLAR
+https://docs.football-data.org/general/v4/policies.html
+https://docs.football-data.org/general/v4/match.html
+https://www.football-data.org/pricing
+https://www.football-data.org/about
+https://www.football-data.org/documentation/faq
+https://api.thesportsdb.com/docs_terms_of_use.php
+https://github.com/hudl/open-data/blob/master/README.md
+
+Football-data.org anahtarı yerelde henüz yok; gerçek hesapla uçtan uca veri
+erişimi doğrulanmış değildir. Adaptör ve güvenli giriş sözleşmeleri sahte
+test verisiyle sınandı; test verisi uygulama veritabanına eklenmedi.

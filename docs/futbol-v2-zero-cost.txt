@@ -1,0 +1,83 @@
+FUTBOL V2 — 0 TL EK ABONELİK HEDEFİ
+6 Aralık 2026. Önceki rapordaki 15 Aralık ödeme beklentisi iptal edilmiştir.
+
+ÇALIŞAN YEREL UYGULAMA
+http://127.0.0.1:5174/futbol-v2/
+Yönetici Paneli > Ücretsiz veriyi güncelle > Günlük / haftalık rapor hazırla.
+Ana Panel > Gerçek fikstürü getir > maça tıkla: form, sonuç geçmişi ve
+veri yeterliliği görüntülenir. Bildirim Merkezi rapor bildirimlerini gösterir.
+OpenFootball CC0 kaynaklarından 3.504 kayıt alındı; 6 Aralık için 20,
+7 günlük görünüm için 47 fikstür. Güncel sonuç geçmişi eksik olduğundan
+bu maçlarda 30 günlük yeterlilik kontrolü olasılık üretimini engelliyor.
+Önceki araştırma raporları korunuyor; arayüz yalnız güncel korumalı sürümü gösterir.
+Kaynak: https://github.com/openfootball/football.json
+Lisans: https://github.com/openfootball/football.json/blob/master/LICENSE.md
+Bu kaynak canlı değildir; fikstürün güncel görünmesi sonuçların güncel olduğu
+anlamına gelmez. Kesin zaman dilimi doğrulanmadığından kickoff uydurulmaz.
+Kullanım izni doğrulanmayan web kaynakları varsayılan otomatik akışa alınmadı.
+
+API-FOOTBALL İÇİN GEREKEN
+1. https://dashboard.api-football.com adresine gir ve mevcut hesabınla giriş yap.
+2. Hesap panelinde API-FOOTBALL ürününü aç. Abonelik/Subscription bölümünde
+   mevcut plan ve kota görünür. Upgrade veya ödeme düğmesine basma.
+3. API Key / Access bölümündeki mevcut anahtarı kopyala. Menü adı panel
+   sürümüne göre değişebilir. Anahtarı bu sohbete gönderme.
+4. Proje klasöründe PowerShell aç ve aşağıdaki komutu çalıştır:
+   powershell -NoProfile -File .\scripts\futbol-v2\setup-secrets.ps1
+   API anahtarını gizli giriş alanına yapıştır. Telegram hazır değilse
+   kalan soruları Enter ile geç. Dosya zaten varsa araç üzerine yazmaz.
+5. V2 sunucusunu yeniden başlat: npm run dev:v2
+6. Yönetici Paneli > API hesabını kontrol et. Gerçek /status yanıtı paket
+   ve kotayı gösterir; anahtar ve kişisel hesap bilgileri gösterilmez.
+Bu adım ücretli plan açmaz. Mevcut anahtar başka hizmetlerde de kullanılıyorsa
+günlük kota ortaktır; V2 varsayılan sınırı 80 istektir. Ücretsiz hesap güncel
+sezonu açmıyorsa bu kısıt aşılmaz. Vercel üretim sırrı okunamadığı için mevcut
+hesap fiilen kullanılabilir diye raporlanmadı.
+
+TELEGRAM İÇİN GEREKEN
+1. Telegram'ı aç > Yeni mesaj/kalem > Yeni Kanal.
+2. ERENİM AI Maç Öncesi adında herkese açık kanal oluştur; benzersiz bir
+   @kullanıcıadı seç. Aynısını ERENİM AI Gol Radarı için farklı adla yap.
+3. Telegram aramasında doğrulanmış @BotFather hesabını aç > Başlat > /newbot.
+   İstenen bot adı ve bot ile biten kullanıcıadını yaz. Tokenı gizli tut.
+4. Her kanalda kanal adına dokun > Düzenle/Kanalı Yönet > Yöneticiler >
+   Yönetici Ekle > kendi botunu seç > Mesaj Gönderme iznini aç > Kaydet.
+5. Yukarıdaki yerel kurulum aracına bot tokenını ve iki @kanal adını gir.
+   Daha önce .env.local oluşmuşsa üzerine yazma; birlikte güncelleyelim.
+6. Sunucuyu yeniden başlat. Yönetici Paneli > İki kanalın yetkisini doğrula.
+   Bu işlem getMe/getChat/getChatMember ile kontrol eder, mesaj göndermez.
+7. Maç öncesine gerçek test gönder ve Radar'a gerçek test gönder düğmeleri
+   yalnız seçilen kanala açıkça test olarak etiketli gerçek mesaj gönderir.
+   İki farklı @ad aynı kanala çözülürse gönderim engellenir.
+Token/kanallar henüz sağlanmadı; gerçek Telegram uçtan uca doğrulanmadı.
+Otomatik tahmin gönderimleri model doğrulaması olmadan açılmadı.
+
+OTOMATİK ÇALIŞMA
+Bir PowerShell penceresinde: npm run dev:v2
+İkinci pencerede: npm run worker:v2
+Bilgisayar ve iki işlem açık kalmalı. Kontrol: node scripts/futbol-v2/worker.mjs --once
+İstanbul tarihine göre günlük ve haftalık işler, ayarlardaki saat aralıkları
+işlenir. Gece yarısını geçen aralıklar aynı iş kimliğini korur. Yeniden
+başlatmada tamamlanan raporlar tekrar bildirilmez. Kesin kickoff olmayan
+maçlar saat aralığı raporuna dahil edilmez. Günlük/haftalık raporlar mevcuttur.
+API anahtarı yokken worker scraping yapmaz; yerel açık veri raporlarını işler.
+Açık veri güncellemesi yönetici düğmesiyle, en sık altı saatte bir yapılır.
+
+MODEL VE RADAR SINIRI
+Yerel açık kaynak kodlu Poisson modeli kullanılır; harici ücretli LLM yok.
+Takım başına en az 5 ve ligde en az 100 maç, en fazla 30 günlük geçmiş
+gerekir. Aynı gün/future sonuçlar modele girmez. Kalibrasyon doğrulanmadığı
+için yeterli veride bile hesaplar araştırma olarak etiketlenir; yayın yok.
+Kadro/olay verisi olmadan taktik oyun tarzı veya sakatlık etkisi üretilmez.
+Radar gerçek snapshot pencerelerini kontrol eder; canlı istatistik/kaynak
+zamanı ve kalibre model yoksa olasılık null kalır. Diğer maçlar işlenir.
+Canlı Gol Radarı şu an ücretsiz kaynakla kullanılabilir tahmin seviyesinde
+değildir. Bu durum fikstür, form ve rapor akışlarını durdurmaz.
+
+TEST
+npm run test:v2
+npm run typecheck:v2
+npm run build:v2
+Tarayıcıda gerçek fikstür ve maç analiz ekranı kontrol edildi. Üretim
+veritabanı, Hititbet/Global Greyhound/eski ERENİM AI dosyaları değiştirilmedi.
+Deployment, yeni proje, abonelik ve gerçek otomatik Telegram gönderimi yok.
