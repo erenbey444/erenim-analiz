@@ -7,7 +7,7 @@ async function snapshot(){
   if(cached&&cached.until>Date.now())return cached.value;
   if(pending)return pending;
   pending=(async()=>{try{
-    const response=await fetch(FEED,{signal:AbortSignal.timeout(6000),redirect:'error'});if(!response.ok)throw new Error();
+    const response=await fetch(`${FEED}?minute=${Math.floor(Date.now()/60000)}`,{cache:'no-store',signal:AbortSignal.timeout(6000),redirect:'error'});if(!response.ok)throw new Error();
     const data=await response.json();const value=currentPublicSnapshot(data);cached={value,until:Date.now()+60000};return value;
   }catch{return {...currentPublicSnapshot(cached?.value??seed),delivery:'cached-or-seed'};}finally{pending=null;}})();return pending;
 }
