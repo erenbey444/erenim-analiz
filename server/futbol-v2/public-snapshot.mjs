@@ -16,7 +16,11 @@ export async function buildPublicSnapshot(service,now=Date.now()){
   }
   const matches=[...byMatch.values()].slice(0,300);
   const models=service.modelReports().map(r=>({id:r.id,provider:r.scope.provider,league:r.scope.league,model:r.selectedModel,testCount:r.testCount,calibrationCount:r.calibrationCount,eligible:r.eligible,reasons:r.reasons,logLoss:r.calibrated.logLoss,baselineLogLoss:r.baseline.logLoss,brier:r.calibrated.brier,baselineBrier:r.baseline.brier,ece:r.calibrated.ece,lower95:r.lower95,testStart:r.testStart,testEnd:r.testEnd,checks:r.checks??[]}));
-  const snapshot={schema:SNAPSHOT_SCHEMA,generatedAt:new Date(now).toISOString(),matches,models,radar:{eligible:false,reasons:service.radarOverview().reasons,requirements:service.radarOverview().requirements},scoreFeed:null};
+  const momentumById=new Map();
+  const records=[...service.store.events('pitch-momentum',200),...service.store.events('pitch-details',200).filter(e=>e.details?.momentum?.points?.length).map(e=>({...e,points:e.details.momentum.points,fetchedAt:e.createdAt}))].sort((a,b)=>Date.parse(b.fetchedAt)-Date.parse(a.fetchedAt));
+  for(const e of records){if(momentumById.has(e.fixtureId)||now-Date.parse(e.fetchedAt)>86400000||Date.parse(e.fetchedAt)>now)continue;const fixture=service.fixtures.get(e.fixtureId);if(!fixture)continue;const points=(e.points??[]).filter(p=>Number.isFinite(p.minute)&&p.minute>=0&&p.minute<=130&&Number.isFinite(p.value)&&Math.abs(p.value)<=100).slice(0,400).map(p=>({minute:p.minute,value:p.value}));if(!points.length)continue;momentumById.set(e.fixtureId,{id:e.fixtureId,home:fixture.home,away:fixture.away,points,fetchedAt:e.fetchedAt,live:Number.isFinite(Date.parse(e.sourceAt))&&now-Date.parse(e.sourceAt)>=0&&now-Date.parse(e.sourceAt)<=90000&&now-Date.parse(e.fetchedAt)<=90000});}
+  const momentumMatches=[...momentumById.values()].slice(0,12);
+  const snapshot={schema:SNAPSHOT_SCHEMA,generatedAt:new Date(now).toISOString(),matches,models,radar:{eligible:false,momentumMatches,reasons:service.radarOverview().reasons,requirements:service.radarOverview().requirements},scoreFeed:null};
   validatePublicSnapshot(snapshot);
   const serialized=JSON.stringify(snapshot);
   for(const [key,value]of Object.entries(service.env))if(/KEY|TOKEN|SECRET/.test(key)&&typeof value==='string'&&value.length>12&&serialized.includes(value))throw new Error('Yayın verisinde özel değer tespit edildi; aktarım engellendi.');

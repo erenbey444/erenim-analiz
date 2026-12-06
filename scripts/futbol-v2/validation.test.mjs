@@ -38,12 +38,12 @@ function deliveryFixture(t,{failure=false}={}) {
   }});
   return {store,fixture,id,delivery,sends:()=>sends};
 }
-test('validated delivery routes only to prematch and cannot send twice',async t=>{
+test('coupon-only policy blocks standalone analyses even with valid models',async t=>{
   const x=deliveryFixture(t);x.delivery.queue(x.id);x.delivery.queue(x.id);assert.throws(()=>x.delivery.queue(x.id,'radar'));
   await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);
-  assert.equal(x.sends(),1);assert.equal(x.store.events('telegram-delivery',1)[0].status,'sent');
+  assert.equal(x.sends(),0);assert.equal(x.store.events('telegram-delivery',1).length,0);
 });
-test('ambiguous delivery is not retried and invalidated analyses never send',async t=>{
-  const x=deliveryFixture(t,{failure:true});x.delivery.queue(x.id);await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);assert.equal(x.sends(),1);assert.equal(x.store.events('telegram-delivery',1)[0].status,'unknown');
+test('coupon-only policy never contacts Telegram on either success or failure transport',async t=>{
+  const x=deliveryFixture(t,{failure:true});x.delivery.queue(x.id);await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);await x.delivery.flush(new Map([[x.fixture.id,x.fixture]]),async()=>true);assert.equal(x.sends(),0);assert.equal(x.store.events('telegram-delivery',1).length,0);
   const y=deliveryFixture(t);y.delivery.queue(y.id);await y.delivery.flush(new Map([[y.fixture.id,y.fixture]]),async()=>false);assert.equal(y.sends(),0);
 });
