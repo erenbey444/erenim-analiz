@@ -1,5 +1,5 @@
 FUTBOL V2 — CANLI TESLİM DURUMU
-06.12.2026 13:58:20
+06.12.2026 14:15:19
 
 CANLI ADRES: https://www.erenimanaliz.com/futbol
 Deployment: dpl_2KBTCrzGsFMGKU5iQaDZGLoR6oqy
@@ -13,7 +13,7 @@ Geri dönüş: dpl_2EGEoSha8bcXsbuv3nYj9VmVUsMd
 - Yaşı geçen olasılıklar yayın anında kaldırılır; eski veri açıkça belirtilir.
 - 7 ligde bağımsız zaman testini geçen maç öncesi modeller etkin.
 - Gerçek Telegram teslim sayısı: 24. Bağlantı testleri bu sayıda değil.
-- Son kamusal aktarım: 2026-12-06T10:54:24.328Z.
+- Son kamusal aktarım: 2026-12-06T11:10:39.982Z.
 - Yönetici API/UI yalnız localhost'ta. Üretimde yönetim/anahtar girişi yayınlanmadı.
 - Anahtarlar .env.local ve Windows kimlik yöneticisinde kalır; GitHub'a aktarılmadı.
 - Üretim veritabanına yazılmadı, yeni proje veya ücretli abonelik oluşturulmadı.
@@ -24,18 +24,18 @@ Brier≤lig tabanı, ECE≤0.10. Model/kalibrasyon seçimi eski blokta; değerle
 Yeni saha ayrımlı Poisson dahil 5 aday karşılaştırıldı. Test bloğuna göre sonradan model seçilmedi.
 Kaynaklar ve kimlikler eğitimde birleştirilmedi; her sağlayıcı ayrı test edildi.
 
+pitchapi / Eredivisie: dixon-coles
+  Kalibrasyon 157, test 159; 2026-04-05 - 2026-12-05
+  Log-loss 1.023629 / taban 1.108722
+  Brier 0.610398 / taban 0.674029
+  ECE 0.039075; iyileşme alt sınırı 0.038285
+  Yayın koşulları geçti
+
 pitchapi / Liga Portugal: poisson
   Kalibrasyon 144, test 147; 2026-04-04 - 2026-12-05
   Log-loss 0.984584 / taban 1.084596
   Brier 0.588185 / taban 0.657871
   ECE 0.089459; iyileşme alt sınırı 0.019522
-  Yayın koşulları geçti
-
-pitchapi / Eredivisie: dixon-coles
-  Kalibrasyon 157, test 162; 2026-04-05 - 2026-12-05
-  Log-loss 1.020892 / taban 1.107202
-  Brier 0.608717 / taban 0.672910
-  ECE 0.036003; iyileşme alt sınırı 0.040341
   Yayın koşulları geçti
 
 pitchapi / Ligue 1: poisson
@@ -152,7 +152,7 @@ Tahmini kadrolar confirmed=true olmadıkça gerçek ilk 11 gibi gösterilmez.
 Kullanım: https://pitchapi.dev/terms ticari kullanım ve türetilmiş analizlere izin veriyor; kaynak süreklilik/doğruluk garantisi vermiyor.
 
 GOL RADARI — YAYIN KAPALI
-Toplanan canlı kayıt: 36.
+Toplanan canlı kayıt: 87.
 İlk 3 gerçek canlı maç yanıtında sağlayıcı snapshot tazeliği 1,9–14 saniyeydi. Bu değer sahadaki olayın uçtan uca gecikmesi değildir.
 Eksik şut/xG/korner alanları sıfır yapılmaz. 1/3/5/10 dakika sürekliliği ayrıca aranır.
 Geçmiş çalışma: 294 gerçek maç, 3822 pencere; 117 eğitim, 74 kalibrasyon, 103 ayrı test maçı.
@@ -169,7 +169,8 @@ Mevcut src, yarış sayfaları ve 5 eski API dosyası değiştirilmedi. Eski fut
 Gerekirse aynı Vercel projesinde dpl_2EGEoSha8bcXsbuv3nYj9VmVUsMd deployment'ına geri dönülür; DB migration yok.
 
 TESTLER VE SINIRLAR
-62 V2 testi, mevcut uygulamanın 5 testi, TypeScript ve derleme geçti.
+Hollanda 2025/26 üç eleme maçı kaynak kaydı silinmeden eğitimden ayrıldı; model yeniden geçti (159 test, alt güven sınırı 0.038285).
+63 V2 testi, mevcut uygulamanın 5 testi, TypeScript ve derleme geçti.
 Masaüstü ve 390px mobil tarayıcı kontrolü; arama, maç yorumu, doğrulanmış 1X2 ve canlı API kontrolü yapıldı.
 Sunucu ve worker gerçek kapatma testinde otomatik toparlandı. Windows başlangıç görevi Limited/Interactive; güvenlik politikası değişmedi.
 Yerel bilgisayar/oturum açıkken yeni veri ve Telegram çalışır. PC kapalıyken site açık kalır, ancak yeni analiz gelmez; tazelik süresi bitince olasılıklar gizlenir.

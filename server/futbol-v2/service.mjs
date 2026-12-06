@@ -156,7 +156,7 @@ export class FootballService {
     }else if(withDetails)details=await this.providers.details(fixture);
     let history;
     if(fixture.provider==='football-data')history=await this.footballHistory();
-    else if (fixture.provider==='pitchapi') history=[...this.fixtures.values()].filter(f=>f.provider==='pitchapi'&&f.leagueId===fixture.leagueId&&f.status==='FT'&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));
+    else if (fixture.provider==='pitchapi') history=this.pitchHistory(fixture.leagueId);
     else if (fixture.provider==='openfootball') history=[...this.fixtures.values()].filter(f => f.provider === fixture.provider && f.status === 'FT' && Number.isInteger(f.homeGoals) && Number.isInteger(f.awayGoals));
     else {const loaded=await this.history();if(!loaded?.archive)throw new Error('Araştırma arşivi bulunamadı.');history=fixture.provider==='api-football'?loaded.imported:loaded.archive;}
     if(fixture.provider==='football-data')history=history.filter(r=>r.leagueId===fixture.leagueId&&r.date<fixture.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(-1800);
@@ -188,6 +188,10 @@ export class FootballService {
     const current=[...this.fixtures.values()].filter(f=>f.provider==='football-data'&&f.status==='FT'&&f.date<istanbulDate()&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));
     const bridge=await this.bridge(),value=[...bridge.rows,...bridge.supplemental.rows,...current];this.footballHistoryCache={key,value};return value;
   }
+  pitchHistory(leagueId) {
+    const excluded=new Set(this.store.events('training-exclusion',10000).map(r=>r.fixtureId));
+    return [...this.fixtures.values()].filter(f=>f.provider==='pitchapi'&&(!leagueId||f.leagueId===leagueId)&&!excluded.has(f.id)&&f.status==='FT'&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));
+  }
   async validateModels() {
     const bridge=await this.bridge(), all=await this.footballHistory();
     const groups=new Map();
@@ -197,7 +201,7 @@ export class FootballService {
     const reports=[];
     for(const [leagueId,rows] of groups)reports.push(validateLeague(rows,{asOf:istanbulDate(),scope:{provider:'football-data',leagueId,league:rows[0].league,bridgeId:bridge.id},bridgeCutoff:bridge.cutoff||null}));
     const pitchGroups=new Map();
-    for(const row of this.fixtures.values())if(row.provider==='pitchapi'&&row.status==='FT'&&Number.isInteger(row.homeGoals)&&Number.isInteger(row.awayGoals)){const group=pitchGroups.get(row.leagueId)??[];group.push(row);pitchGroups.set(row.leagueId,group);}
+    for(const row of this.pitchHistory()){const group=pitchGroups.get(row.leagueId)??[];group.push(row);pitchGroups.set(row.leagueId,group);}
     for(const [leagueId,rows]of pitchGroups)if(rows.length>=100)reports.push(validateLeague(rows,{asOf:istanbulDate(),scope:{provider:'pitchapi',leagueId,league:rows[0].league}}));
     for(const report of reports)this.store.event('model-validation',report,`validation:${report.id}`);
     return {reports,approved:reports.filter(r=>r.eligible).length,note:'Kalibrasyon yalnız önceki blokta seçildi; son test bloğu ayara dahil edilmedi. Arşiv sonucu güncel sağlayıcı yetkisi vermez.'};
